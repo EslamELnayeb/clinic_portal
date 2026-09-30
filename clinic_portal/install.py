@@ -1,0 +1,61 @@
+import frappe
+
+PATIENT_ROLE = "Portal Patient"
+CONTENT_ROLES = ("Clinic Content Manager", "Clinic Content Editor")
+
+
+def after_install():
+	if not frappe.db.exists("Role", PATIENT_ROLE):
+		frappe.get_doc(
+			{
+				"doctype": "Role",
+				"role_name": PATIENT_ROLE,
+				"desk_access": 0,
+			}
+		).insert(ignore_permissions=True)
+
+	settings = frappe.get_single("Clinic Portal Settings")
+	for df in settings.meta.fields:
+		if df.default is not None and settings.get(df.fieldname) in (None, ""):
+			settings.set(df.fieldname, df.default)
+	# Go-live is a conscious decision: booking starts closed until doctors are configured.
+	settings.enable_booking = 0
+	defaults = {
+		"company": frappe.defaults.get_global_default("company"),
+		"customer_group": frappe.db.get_single_value("Selling Settings", "customer_group"),
+		"territory": frappe.db.get_single_value("Selling Settings", "territory"),
+		"default_lead_source": "الموقع" if frappe.db.exists("Lead Source", "الموقع") else None,
+	}
+	for field, value in defaults.items():
+		if value and not settings.get(field):
+			settings.set(field, value)
+	settings.flags.ignore_mandatory = True
+	settings.save(ignore_permissions=True)
+
+	# Website & Mobile CMS: roles + the initial content (same steps as the 0.4 patch; idempotent).
+	from clinic_portal.patches.v0_4 import setup_cms
+
+	setup_cms.setup_roles()
+	setup_cms.seed_settings()
+	setup_cms.seed_contact()
+	setup_cms.seed_content()
+	names = setup_cms.seed_services()
+	setup_cms.seed_doctors(names)
+	setup_cms.seed_before_after(names)
+
+
+def before_uninstall():
+	"""Disable the portal-only users and drop the role. Customers and appointments
+	created through the portal are normal clinic records and are kept."""
+	users = frappe.get_all("Has Role", filters={"role": PATIENT_ROLE, "parenttype": "User"}, pluck="parent")
+	for user in set(users):
+		if frappe.db.get_value("User", user, "user_type") == "Website User":
+			frappe.db.set_value("User", user, "enabled", 0)
+	frappe.db.delete("Has Role", {"role": PATIENT_ROLE})
+	if frappe.db.exists("Role", PATIENT_ROLE):
+		frappe.delete_doc("Role", PATIENT_ROLE, ignore_permissions=True, force=True)
+	# CMS roles: the CMS DocTypes and workspace are removed with the app's modules.
+	for role in CONTENT_ROLES:
+		frappe.db.delete("Has Role", {"role": role})
+		if frappe.db.exists("Role", role):
+			frappe.delete_doc("Role", role, ignore_permissions=True, force=True)

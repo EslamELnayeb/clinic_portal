@@ -1,0 +1,80 @@
+{% extends "clinic_portal/templates/clinic/base.html" %}
+
+{% block content %}
+  <section class="staff-main">
+    <div class="staff-shell">
+      <aside class="staff-side">
+        <div class="mesh" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="badge"><i></i>{{ t("بوابة الموظفين") }}</span>
+        {% if lang == 'en' %}<h1>Staff sign-in<br /><span class="two">with your <bdi class="lat">2Care</bdi> account.</span></h1>
+        {% else %}<h1>نظام الموظفين<br /><span class="two">بحساب <bdi class="lat">2Care</bdi>.</span></h1>{% endif %}
+        <p class="lead">{{ t("سجّل الدخول بحسابك في نظام المجمع للوصول إلى المواعيد والفواتير وملفات المرضى حسب صلاحياتك.") }}</p>
+        <ul class="staff-points">
+          <li><span><svg><use href="#i-key"/></svg></span><div>{{ t("نفس اسم المستخدم وكلمة المرور في نظام") }} <bdi class="lat">2Care</bdi></div></li>
+          <li><span><svg><use href="#i-grid"/></svg></span>{{ t("تظهر لك الوحدات المسموح بها لدورك فقط") }}</li>
+          <li><span><svg><use href="#i-shield"/></svg></span>{{ t("اتصال مشفّر وجلسة واحدة مع النظام") }}</li>
+        </ul>
+      </aside>
+
+      <section class="staff-card" aria-labelledby="staffTitle">
+        <span class="staff-logo"><img src="{{ logo }}" alt="" width="44" height="35" /></span>
+
+        {% if staff_signed_in %}
+        <h2 id="staffTitle">{{ t("مرحباً بعودتك") }}</h2>
+        <p class="sub">{{ t("أنت مسجّل الدخول بالفعل في نظام الموظفين.") }}</p>
+        <div class="signed">
+          <span class="av" aria-hidden="true">{{ (staff_name or "?")[:1] }}</span>
+          <span><b>{{ staff_name|e }}</b><span>{{ t("حساب موظف نشط") }}</span></span>
+        </div>
+        <a class="pbtn solid fsub" href="/app">{{ t("المتابعة إلى النظام") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
+        <p class="staff-foot">{{ t("لست أنت؟") }} <button class="linkbtn" type="button" id="logoutBtn" data-csrf="{{ csrf_token }}">{{ t("تسجيل الخروج") }}</button></p>
+        {% else %}
+        <h2 id="staffTitle">{{ t("بوابة الموظفين") }}</h2>
+        <p class="sub">{{ t("تسجيل الدخول إلى نظام الموظفين") }}</p>
+
+        {% if expired %}
+        <p class="salert info" role="status"><svg><use href="#i-alert"/></svg>{{ t("انتهت جلستك. سجّل الدخول من جديد للمتابعة.") }}</p>
+        {% endif %}
+        {% if other_session %}
+        <p class="salert info" role="status"><svg><use href="#i-alert"/></svg>{{ t("سيتم تسجيل خروج حساب بوابة المرضى المفتوح على هذا الجهاز عند دخولك.") }}</p>
+        {% endif %}
+
+        <form id="staffForm" novalidate data-csrf="{{ csrf_token }}">
+          <div class="sfield">
+            <label for="usr">{{ t("اسم المستخدم أو البريد الإلكتروني") }}</label>
+            <div class="sinput">
+              <svg><use href="#i-user"/></svg>
+              <input id="usr" name="usr" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false"
+                placeholder="name@2care.sa" aria-describedby="usrErr" required />
+            </div>
+            <p class="ferr" id="usrErr" hidden><svg><use href="#i-alert"/></svg><span></span></p>
+          </div>
+          <div class="sfield">
+            <label for="pwd">{{ t("كلمة المرور") }}</label>
+            <div class="sinput">
+              <svg><use href="#i-lock"/></svg>
+              <input id="pwd" name="pwd" type="password" autocomplete="current-password" placeholder="••••••••" aria-describedby="pwdErr capsNote" required />
+              <button class="eye" type="button" id="eye" aria-label="{{ t("إظهار كلمة المرور") }}" aria-pressed="false" aria-controls="pwd">
+                <svg class="i-eye"><use href="#i-eye"/></svg><svg class="i-eye-off"><use href="#i-eye-off"/></svg>
+              </button>
+            </div>
+            <p class="ferr" id="pwdErr" hidden><svg><use href="#i-alert"/></svg><span></span></p>
+            <p class="caps" id="capsNote" hidden><svg><use href="#i-caps"/></svg>{{ t("زر الأحرف الكبيرة (Caps Lock) مفعّل") }}</p>
+          </div>
+
+          <p class="salert" id="formErr" role="alert" hidden><svg><use href="#i-alert"/></svg><span></span></p>
+
+          <button class="pbtn solid fsub" type="submit" id="submitBtn"><span class="qb-lbl">{{ t("تسجيل الدخول") }}</span><span class="ico"><svg><use href="#i-arrow"/></svg></span></button>
+          <p class="staff-foot"><svg><use href="#i-shield"/></svg>{{ t("للموظفين المصرّح لهم فقط. تُسجَّل محاولات الدخول.") }}</p>
+        </form>
+        {% endif %}
+
+        <nav class="staff-links" aria-label="{{ t("روابط") }}">
+          <a href="{{ home_url }}">{{ t("الموقع الرئيسي") }}</a>
+          <a href="/portal">{{ t("بوابة المرضى") }}</a>
+          <a href="/login#forgot">{{ t("نسيت كلمة المرور؟") }}</a>
+        </nav>
+      </section>
+    </div>
+  </section>
+{% endblock %}

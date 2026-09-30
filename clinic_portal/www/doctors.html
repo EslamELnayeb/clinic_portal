@@ -1,0 +1,20 @@
+{% extends "clinic_portal/templates/clinic/base.html" %}
+{% from "clinic_portal/templates/clinic/macros.html" import page_hero, cta_band, doctor_card, empty_state with context %}
+
+{% block content %}
+{{ page_hero(t("الأطباء"), t("أطباء تثق بخبرتهم،"), t("وتطمئن لرعايتهم."), t("تعرّف على أطبائنا، واختر طبيبك واحجز معه مباشرة.")) }}
+
+<section class="sec tight-top">
+  <div class="wrap">
+    {% if doctors %}
+    <div class="doc-grid">
+      {% for d in doctors %}{{ doctor_card(d) }}{% endfor %}
+    </div>
+    {% else %}
+    {{ empty_state(t("نحدّث صفحة الأطباء حالياً"), t("يمكنك الحجز الآن، وسنعرض لك الأطباء المتاحين للخدمة التي تختارها.")) }}
+    {% endif %}
+  </div>
+</section>
+
+{{ cta_band(t("لا تعرف أي طبيب تختار؟"), t("اختر الخدمة فقط، وسنعرض لك الأطباء المختصين بها والأوقات المتاحة.")) }}
+{% endblock %}

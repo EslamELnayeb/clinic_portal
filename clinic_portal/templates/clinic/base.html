@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}" />
+  {% if noindex %}<meta name="robots" content="noindex, nofollow" /><meta name="referrer" content="same-origin" />{% endif %}
+  <link rel="canonical" href="{{ frappe.utils.get_url(canonical) }}" />
+  <link rel="alternate" hreflang="ar" href="{{ frappe.utils.get_url(alt.ar) }}" />
+  <link rel="alternate" hreflang="en" href="{{ frappe.utils.get_url(alt.en) }}" />
+  <link rel="alternate" hreflang="x-default" href="{{ frappe.utils.get_url(alt.ar) }}" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="color-scheme" content="light dark" />
+  <script src="/assets/clinic_portal/website/theme.js?v={{ css_version }}"></script>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{ title }}" />
+  <meta property="og:description" content="{{ description }}" />
+  <meta property="og:locale" content="{{ 'en_US' if lang == 'en' else 'ar_SA' }}" />
+  {% if logo %}<meta property="og:image" content="{{ logo }}" />{% endif %}
+  <link rel="icon" href="{{ favicon or '/assets/clinic_portal/website/img/favicon.png' }}" />
+  <link rel="apple-touch-icon" href="/assets/clinic_portal/website/img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/clinic_portal/website/site.css?v={{ css_version }}" />
+  <script>document.documentElement.classList.add("js")</script>
+  <!-- Instant navigation (Chrome/Edge/Android): site pages are prerendered on hover / touch, so a click
+       opens them immediately. Portal, desk, API and files are never speculated. -->
+  <script type="speculationrules">
+  {
+    "prerender": [{
+      "where": {"and": [
+        {"selector_matches": ".mainnav a, .sheet-nav a, .brand, .hcta, .sheet-cta, .more-link, .cta-band a, .fcols nav a"},
+        {"not": {"href_matches": "/staff"}}, {"not": {"href_matches": "/en/staff"}},
+        {"not": {"href_matches": "/portal*"}}
+      ]},
+      "eagerness": "moderate"
+    }],
+    "prefetch": [{
+      "where": {"and": [
+        {"href_matches": "/*"},
+        {"not": {"href_matches": "/portal*"}}, {"not": {"href_matches": "/app*"}}, {"not": {"href_matches": "/api/*"}},
+        {"not": {"href_matches": "/login*"}}, {"not": {"href_matches": "/files/*"}}, {"not": {"href_matches": "/assets/*"}}
+      ]},
+      "eagerness": "moderate"
+    }]
+  }
+  </script>
+  {% if colors and (colors.primary or colors.secondary) %}
+  <style>:root:not([data-theme="dark"]){ {% if colors.primary %}--deep:{{ colors.primary|e }};--deep2:{{ colors.primary|e }};{% endif %}{% if colors.secondary %}--blue:{{ colors.secondary|e }};{% endif %} }</style>
+  {% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body class="pg-{{ active }}">
+  <a class="skip" href="#main">{{ t("تخطَّ إلى المحتوى") }}</a>
+  {% include "clinic_portal/templates/clinic/icons.html" %}
+  {% from "clinic_portal/templates/clinic/macros.html" import social_icon %}
+
+  <div class="navbar-progress" aria-hidden="true"></div>
+  <header class="hdr" id="hdr">
+    <div class="wrap hdr-in">
+      <a href="{{ home_url }}" class="brand" aria-label="{{ clinic_name }} — {{ t("الرئيسية") }}">
+        {% if logo %}<img src="{{ logo }}" alt="" width="42" height="33" fetchpriority="high" />{% endif %}
+        <span><b>{{ clinic_name }}</b><small{% if lang == 'ar' %} class="lat"{% else %} dir="rtl"{% endif %}>{{ brand_sub }}</small></span>
+      </a>
+
+      <nav class="mainnav" aria-label="{{ t("القائمة الرئيسية") }}">
+        {% for n in nav %}<a href="{{ n.route }}"{% if n.key == active %} class="act" aria-current="page"{% endif %}>{{ n.label }}</a>{% endfor %}
+      </nav>
+
+      <div class="hdr-end">
+        <button class="hbtn sq theme-btn" type="button" data-theme-toggle aria-label="{{ t("تبديل الوضع الداكن") }}" aria-pressed="false" title="{{ t("الوضع الداكن / الفاتح") }}"><svg class="i-moon"><use href="#i-moon"/></svg><svg class="i-sun"><use href="#i-sun"/></svg></button>
+        <a class="hbtn lang-lnk" href="{{ alt.en if lang == 'ar' else alt.ar }}" hreflang="{{ 'en' if lang == 'ar' else 'ar' }}" lang="{{ 'en' if lang == 'ar' else 'ar' }}" data-lang-switch title="{{ 'English' if lang == 'ar' else 'العربية' }}"><svg class="flag" aria-hidden="true"><use href="#{{ 'f-gb' if lang == 'ar' else 'f-sa' }}"/></svg><span>{{ 'English' if lang == 'ar' else 'العربية' }}</span></a>
+        <a class="hbtn portal-lnk" href="/portal" title="{{ t("بوابة المرضى") }}"><svg><use href="#i-user"/></svg><span>{{ t("بوابة المرضى") }}</span></a>
+        <a class="hbtn staff-lnk{% if active == 'staff' %} act{% endif %}" href="{{ lp }}/staff"{% if active == 'staff' %} aria-current="page"{% endif %}><svg><use href="#i-briefcase"/></svg><span>{{ t("بوابة الموظفين") }}</span></a>
+        <a class="hcta" href="{{ lp }}/book"><svg><use href="#i-cal"/></svg><span class="full">{{ "Book now" if lang == "en" else t("احجز موعدك") }}</span><span class="short">{{ "Book" if lang == "en" else "احجز" }}</span></a>
+        <button class="hbtn sq menu-btn" id="menuBtn" type="button" aria-label="{{ t("فتح القائمة") }}" aria-expanded="false" aria-controls="sheet"><svg class="i-open"><use href="#i-menu"/></svg><svg class="i-x"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Mobile menu: a sheet that drops from the header (not full-screen). -->
+    <div class="sheet" id="sheet" hidden>
+      <div class="wrap sheet-in">
+        <nav class="sheet-nav" aria-label="{{ t("قائمة الجوال") }}">
+          {% for n in nav %}
+          <a href="{{ n.route }}"{% if n.key == active %} class="act" aria-current="page"{% endif %}><span class="si"><svg><use href="#{{ n.icon }}"/></svg></span>{{ n.label }}</a>
+          {% endfor %}
+        </nav>
+        <a class="pbtn solid sheet-cta" href="{{ lp }}/book">{{ t("احجز موعدك") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
+        <div class="sheet-portals">
+          <a href="/portal"><span class="si"><svg><use href="#i-user"/></svg></span><span><b>{{ t("بوابة المرضى") }}</b><small>{{ t("مواعيدي وحسابي") }}</small></span></a>
+          <a href="{{ lp }}/staff"{% if active == 'staff' %} class="act" aria-current="page"{% endif %}><span class="si lil"><svg><use href="#i-briefcase"/></svg></span><span><b>{{ t("بوابة الموظفين") }}</b><small>{{ t("دخول نظام المجمع") }}</small></span></a>
+        </div>
+        <div class="sheet-foot">
+          <div class="lang-seg" role="group" aria-label="{{ t("اللغة") }}">
+            <a href="{{ alt.ar }}" hreflang="ar" lang="ar" data-lang-switch{% if lang == 'ar' %} class="on" aria-current="true"{% endif %}><svg class="flag" aria-hidden="true"><use href="#f-sa"/></svg>العربية</a>
+            <a href="{{ alt.en }}" hreflang="en" lang="en" data-lang-switch{% if lang == 'en' %} class="on" aria-current="true"{% endif %}><svg class="flag" aria-hidden="true"><use href="#f-gb"/></svg>English</a>
+          </div>
+          <div class="seg3" role="radiogroup" aria-label="{{ t("المظهر") }}">
+            <button type="button" role="radio" data-theme-set="light" aria-checked="false"><svg><use href="#i-sun"/></svg>{{ t("فاتح") }}</button>
+            <button type="button" role="radio" data-theme-set="dark" aria-checked="false"><svg><use href="#i-moon"/></svg>{{ t("داكن") }}</button>
+            <button type="button" role="radio" data-theme-set="system" aria-checked="false"><svg><use href="#i-auto"/></svg>{{ t("تلقائي") }}</button>
+          </div>
+          {% if phone %}<a class="ghost" href="tel:{{ phone }}" dir="ltr"><svg><use href="#i-phone"/></svg>{{ phone_display }}</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="scrim" id="scrim" hidden></div>
+  <script>/* a menu tap before core.js (deferred) is ready is remembered, never lost */document.getElementById("menuBtn").addEventListener("click",function(){if(!window.TwoCareMenu)window.__menuTap=1})</script>
+
+  <main id="main">
+    {% if maintenance %}
+    <section class="sec">
+      <div class="wrap">
+        <div class="empty maint">
+          <span class="si"><svg><use href="#i-info"/></svg></span>
+          <div><b>{{ t("الموقع قيد التحديث") }}</b><p>{{ t("نعمل على تحديث الموقع. للحجز والاستفسار تواصل معنا مباشرة") }}{% if phone %} {{ t("على") }} <a href="tel:{{ phone }}" dir="ltr">{{ phone_display }}</a>{% endif %}.</p></div>
+          <a class="more-link" href="/portal">{{ t("بوابة المرضى") }}<svg><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+    {% else %}
+    {% block content %}{% endblock %}
+    {% endif %}
+  </main>
+
+  <footer class="foot lazy-sec">
+    <div class="wrap">
+      <div class="fcols">
+        <div class="fbrand">
+          <a href="{{ home_url }}" class="brand plain" aria-label="{{ clinic_name }} — {{ t("الرئيسية") }}">
+            {% if logo %}<img src="{{ logo }}" alt="" width="42" height="33" loading="lazy" decoding="async" />{% endif %}
+            <span><b>{{ clinic_name }}</b><small{% if lang == 'ar' %} class="lat"{% else %} dir="rtl"{% endif %}>{{ brand_sub }}</small></span>
+          </a>
+          {% if about_short %}<p>{{ about_short }}</p>{% endif %}
+          {% if social %}
+          <div class="soc">
+            {% for s in social %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ social_icon(s) }}{{ s.label }}</a>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <nav aria-label="{{ t("روابط الموقع") }}">
+          <h2>{{ t("روابط سريعة") }}</h2>
+          <ul>{% for n in nav %}<li><a href="{{ n.route }}">{{ n.label }}</a></li>{% endfor %}</ul>
+        </nav>
+        <nav aria-label="{{ t("البوابات") }}">
+          <h2>{{ t("البوابات") }}</h2>
+          <ul>
+            <li><a href="/portal">{{ t("بوابة المرضى") }}</a></li>
+            <li><a href="/portal/appointments">{{ t("مواعيدي") }}</a></li>
+            <li><a href="{{ lp }}/staff">{{ t("بوابة الموظفين") }}</a></li>
+          </ul>
+        </nav>
+        <div class="fcontact">
+          <h2>{{ t("تواصل معنا") }}</h2>
+          <ul>
+            {% if phone %}<li><svg><use href="#i-phone"/></svg><a href="tel:{{ phone }}" dir="ltr">{{ phone_display }}</a></li>{% endif %}
+            {% if whatsapp %}<li><svg><use href="#i-wa"/></svg><a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ t("واتساب") }}</a></li>{% endif %}
+            {% if contact.email %}<li><svg><use href="#i-mail"/></svg><a href="mailto:{{ contact.email }}" dir="ltr">{{ contact.email }}</a></li>{% endif %}
+            {% if hours %}<li><svg><use href="#i-clock"/></svg><span>{{ hours }}</span></li>{% endif %}
+            {% if address %}<li><svg><use href="#i-pin"/></svg>{% if maps_url %}<a href="{{ maps_url }}" target="_blank" rel="noopener">{{ address }}</a>{% else %}<span>{{ address }}</span>{% endif %}</li>
+            {% elif maps_url %}<li><svg><use href="#i-pin"/></svg><a href="{{ maps_url }}" target="_blank" rel="noopener">{{ t("موقعنا على الخرائط") }}</a></li>{% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="fbar"><div class="lang-seg" role="group" aria-label="{{ t("اللغة") }}">
+          <a href="{{ alt.ar }}" hreflang="ar" lang="ar" data-lang-switch{% if lang == 'ar' %} class="on" aria-current="true"{% endif %}><svg class="flag" aria-hidden="true"><use href="#f-sa"/></svg>العربية</a>
+          <a href="{{ alt.en }}" hreflang="en" lang="en" data-lang-switch{% if lang == 'en' %} class="on" aria-current="true"{% endif %}><svg class="flag" aria-hidden="true"><use href="#f-gb"/></svg>English</a>
+        </div><span>© {{ year }} {{ clinic_name }}. {{ t("جميع الحقوق محفوظة.") }}</span><span class="lat">2care.sa</span></div>
+    </div>
+  </footer>
+
+  {% if whatsapp and active != 'staff' and not maintenance %}
+  <a class="wa" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener" aria-label="{{ t("تواصل عبر واتساب") }}"><svg><use href="#i-wa"/></svg></a>
+  {% endif %}
+
+  {% block data %}{% endblock %}
+  <script src="/assets/clinic_portal/website/core.js?v={{ js_version }}" defer></script>
+  {% for s in page_scripts %}<script src="/assets/clinic_portal/website/{{ s }}?v={{ js_version }}" defer></script>
+  {% endfor %}
+</body>
+</html>

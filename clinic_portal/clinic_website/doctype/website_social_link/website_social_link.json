@@ -1,0 +1,70 @@
+{
+ "actions": [],
+ "creation": "2026-09-29 12:00:00.000000",
+ "modified": "2026-09-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Website Social Link",
+ "module": "Clinic Website",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 1,
+ "issingle": 0,
+ "editable_grid": 1,
+ "field_order": [
+  "enabled",
+  "platform",
+  "label",
+  "url",
+  "icon"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "platform",
+   "fieldtype": "Select",
+   "label": "Platform",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "options": "Instagram\nFacebook\nX\nTikTok\nSnapchat\nLinkedIn\nYouTube\nWhatsApp\nOther"
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Shown on the site. Defaults to the platform name."
+  },
+  {
+   "fieldname": "url",
+   "fieldtype": "Data",
+   "label": "URL",
+   "reqd": 1,
+   "options": "URL",
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "icon",
+   "fieldtype": "Attach Image",
+   "label": "Icon",
+   "description": "Only needed for Other."
+  }
+ ],
+ "permissions": [],
+ "links": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "row_format": "Dynamic"
+}

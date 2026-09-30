@@ -1,0 +1,342 @@
+{
+ "actions": [],
+ "creation": "2026-09-29 12:00:00.000000",
+ "modified": "2026-09-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Website Content",
+ "module": "Clinic Website",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 1,
+ "editable_grid": 0,
+ "field_order": [
+  "hero_tab",
+  "hero_tagline_ar",
+  "hero_tagline_en",
+  "hero_title_ar",
+  "hero_title_en",
+  "hero_subtitle_ar",
+  "hero_subtitle_en",
+  "hero_description_ar",
+  "hero_description_en",
+  "hero_btn_section",
+  "hero_button_text_ar",
+  "hero_button_text_en",
+  "hero_button_link",
+  "hero_img_col",
+  "hero_image",
+  "hero_points_section",
+  "hero_points",
+  "about_tab",
+  "about_title_ar",
+  "about_title_en",
+  "about_description_ar",
+  "about_description_en",
+  "about_image",
+  "vision_tab",
+  "vision_section",
+  "vision_title_ar",
+  "vision_title_en",
+  "vision_text_ar",
+  "vision_text_en",
+  "vision_image",
+  "mission_section",
+  "mission_title_ar",
+  "mission_title_en",
+  "mission_text_ar",
+  "mission_text_en",
+  "mission_image",
+  "values_tab",
+  "values",
+  "highlights_tab",
+  "highlights",
+  "steps_tab",
+  "booking_steps",
+  "help_tab",
+  "visibility_help"
+ ],
+ "fields": [
+  {
+   "fieldname": "hero_tab",
+   "fieldtype": "Tab Break",
+   "label": "Hero"
+  },
+  {
+   "fieldname": "hero_tagline_ar",
+   "fieldtype": "Data",
+   "label": "Tagline (Arabic)",
+   "reqd": 0,
+   "description": "Small line above the title."
+  },
+  {
+   "fieldname": "hero_tagline_en",
+   "fieldtype": "Data",
+   "label": "Tagline (English)",
+   "description": "Small line above the title."
+  },
+  {
+   "fieldname": "hero_title_ar",
+   "fieldtype": "Data",
+   "label": "Title (Arabic)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hero_title_en",
+   "fieldtype": "Data",
+   "label": "Title (English)"
+  },
+  {
+   "fieldname": "hero_subtitle_ar",
+   "fieldtype": "Data",
+   "label": "Subtitle (highlighted line) (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "hero_subtitle_en",
+   "fieldtype": "Data",
+   "label": "Subtitle (highlighted line) (English)"
+  },
+  {
+   "fieldname": "hero_description_ar",
+   "fieldtype": "Small Text",
+   "label": "Description (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "hero_description_en",
+   "fieldtype": "Small Text",
+   "label": "Description (English)"
+  },
+  {
+   "fieldname": "hero_btn_section",
+   "fieldtype": "Section Break",
+   "label": "Button & Image"
+  },
+  {
+   "fieldname": "hero_button_text_ar",
+   "fieldtype": "Data",
+   "label": "Button Text (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "hero_button_text_en",
+   "fieldtype": "Data",
+   "label": "Button Text (English)"
+  },
+  {
+   "fieldname": "hero_button_link",
+   "fieldtype": "Data",
+   "label": "Button Link",
+   "default": "/book",
+   "description": "A site path such as /book or a full https:// link."
+  },
+  {
+   "fieldname": "hero_img_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "hero_image",
+   "fieldtype": "Attach Image",
+   "label": "Image",
+   "description": "Optional. Replaces the 3D tooth on the home page."
+  },
+  {
+   "fieldname": "hero_points_section",
+   "fieldtype": "Section Break",
+   "label": "Key Points"
+  },
+  {
+   "fieldname": "hero_points",
+   "fieldtype": "Table",
+   "label": "Key Points",
+   "options": "Website Content Item"
+  },
+  {
+   "fieldname": "about_tab",
+   "fieldtype": "Tab Break",
+   "label": "About"
+  },
+  {
+   "fieldname": "about_title_ar",
+   "fieldtype": "Data",
+   "label": "Title (Arabic)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "about_title_en",
+   "fieldtype": "Data",
+   "label": "Title (English)"
+  },
+  {
+   "fieldname": "about_description_ar",
+   "fieldtype": "Small Text",
+   "label": "Description (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "about_description_en",
+   "fieldtype": "Small Text",
+   "label": "Description (English)"
+  },
+  {
+   "fieldname": "about_image",
+   "fieldtype": "Attach Image",
+   "label": "Image"
+  },
+  {
+   "fieldname": "vision_tab",
+   "fieldtype": "Tab Break",
+   "label": "Vision & Mission"
+  },
+  {
+   "fieldname": "vision_section",
+   "fieldtype": "Section Break",
+   "label": "Vision"
+  },
+  {
+   "fieldname": "vision_title_ar",
+   "fieldtype": "Data",
+   "label": "Title (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "vision_title_en",
+   "fieldtype": "Data",
+   "label": "Title (English)"
+  },
+  {
+   "fieldname": "vision_text_ar",
+   "fieldtype": "Small Text",
+   "label": "Text (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "vision_text_en",
+   "fieldtype": "Small Text",
+   "label": "Text (English)"
+  },
+  {
+   "fieldname": "vision_image",
+   "fieldtype": "Attach Image",
+   "label": "Image"
+  },
+  {
+   "fieldname": "mission_section",
+   "fieldtype": "Section Break",
+   "label": "Mission"
+  },
+  {
+   "fieldname": "mission_title_ar",
+   "fieldtype": "Data",
+   "label": "Title (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "mission_title_en",
+   "fieldtype": "Data",
+   "label": "Title (English)"
+  },
+  {
+   "fieldname": "mission_text_ar",
+   "fieldtype": "Small Text",
+   "label": "Text (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "mission_text_en",
+   "fieldtype": "Small Text",
+   "label": "Text (English)"
+  },
+  {
+   "fieldname": "mission_image",
+   "fieldtype": "Attach Image",
+   "label": "Image"
+  },
+  {
+   "fieldname": "values_tab",
+   "fieldtype": "Tab Break",
+   "label": "Values"
+  },
+  {
+   "fieldname": "values",
+   "fieldtype": "Table",
+   "label": "Values",
+   "options": "Website Content Item",
+   "description": "Row order = display order."
+  },
+  {
+   "fieldname": "highlights_tab",
+   "fieldtype": "Tab Break",
+   "label": "Why Us"
+  },
+  {
+   "fieldname": "highlights",
+   "fieldtype": "Table",
+   "label": "Highlights",
+   "options": "Website Content Item"
+  },
+  {
+   "fieldname": "steps_tab",
+   "fieldtype": "Tab Break",
+   "label": "Booking Steps"
+  },
+  {
+   "fieldname": "booking_steps",
+   "fieldtype": "Table",
+   "label": "Booking Steps",
+   "options": "Website Content Item"
+  },
+  {
+   "fieldname": "help_tab",
+   "fieldtype": "Tab Break",
+   "label": "Visibility"
+  },
+  {
+   "fieldname": "visibility_help",
+   "fieldtype": "HTML",
+   "options": "<p>Show or hide these blocks (separately for the website and the mobile app) in <a href='/app/website-and-mobile-settings'>Website and Mobile Settings → Sections</a>.</p>"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0,
+   "write": 1
+  },
+  {
+   "role": "Clinic Content Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0,
+   "write": 1
+  },
+  {
+   "role": "Clinic Content Editor",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0,
+   "write": 1
+  }
+ ],
+ "links": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "row_format": "Dynamic",
+ "make_attachments_public": 1,
+ "track_changes": 1
+}

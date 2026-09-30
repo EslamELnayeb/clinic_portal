@@ -1,0 +1,6 @@
+{% from "clinic_portal/templates/clinic/macros.html" import ico %}
+<div class="why-grid">
+  {% for h in home.highlights %}
+  <article class="wcard rv"><span class="wico">{{ ico(h.icon or "star") }}</span><h3>{{ h.title }}</h3>{% if h.text %}<p>{{ h.text }}</p>{% endif %}</article>
+  {% endfor %}
+</div>

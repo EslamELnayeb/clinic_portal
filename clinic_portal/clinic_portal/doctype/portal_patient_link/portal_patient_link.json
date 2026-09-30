@@ -1,0 +1,128 @@
+{
+ "actions": [],
+ "creation": "2026-09-27 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "id_no",
+  "customer",
+  "customer_name",
+  "column_break_main",
+  "user",
+  "mobile_no",
+  "matched_by",
+  "review_section",
+  "needs_review",
+  "review_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "id_no",
+   "fieldtype": "Data",
+   "label": "National ID / Iqama",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "length": 10,
+   "description": "Normalized 10-digit ID. Unique: one portal account per person."
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Patient (Customer)",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Patient Name",
+   "fetch_from": "customer.customer_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "Website User",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile No",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "length": 10
+  },
+  {
+   "fieldname": "matched_by",
+   "fieldtype": "Select",
+   "label": "Matched By",
+   "options": "New Customer\nID\nMobile + Date of Birth\nMobile + Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_section",
+   "fieldtype": "Section Break",
+   "label": "Reception Review"
+  },
+  {
+   "fieldname": "needs_review",
+   "fieldtype": "Check",
+   "label": "Needs Review",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Set when registration found possible duplicate Customers. Merge them in the desk, then untick."
+  },
+  {
+   "fieldname": "review_note",
+   "fieldtype": "Small Text",
+   "label": "Review Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-09-27 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Clinic Portal",
+ "name": "Portal Patient Link",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Healthcare Administrator",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash",
+ "title_field": "customer_name",
+ "track_changes": 1
+}

@@ -1,0 +1,258 @@
+{
+ "actions": [],
+ "creation": "2026-09-29 12:00:00.000000",
+ "modified": "2026-09-29 14:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Website Doctor",
+ "module": "Clinic Website",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "field_order": [
+  "main_section",
+  "full_name_ar",
+  "full_name_en",
+  "slug",
+  "main_col",
+  "photo",
+  "doctor",
+  "doctor_name",
+  "is_consultant",
+  "titles_section",
+  "title_ar",
+  "title_en",
+  "titles_col",
+  "specialty_ar",
+  "specialty_en",
+  "text_section",
+  "short_description_ar",
+  "short_description_en",
+  "full_description_ar",
+  "full_description_en",
+  "services_section",
+  "services",
+  "publish_section",
+  "enabled",
+  "display_order",
+  "publish_col",
+  "show_on_website",
+  "show_on_mobile"
+ ],
+ "fields": [
+  {
+   "fieldname": "main_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "full_name_ar",
+   "fieldtype": "Data",
+   "label": "Name (Arabic)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "full_name_en",
+   "fieldtype": "Data",
+   "label": "Name (English)"
+  },
+  {
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "label": "URL Key",
+   "unique": 1,
+   "read_only_depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "fieldname": "main_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "Profile Photo"
+  },
+  {
+   "fieldname": "doctor",
+   "fieldtype": "Autocomplete",
+   "label": "Clinic Doctor",
+   "options": "",
+   "unique": 1,
+   "description": "Optional. Type a name or DOC number. Links “Book with this doctor” to the booking wizard (booking setup stays in Portal Doctor Profile)."
+  },
+  {
+   "fieldname": "doctor_name",
+   "fieldtype": "Data",
+   "label": "Clinic Doctor Name",
+   "read_only": 1,
+   "depends_on": "doctor"
+  },
+  {
+   "fieldname": "is_consultant",
+   "fieldtype": "Check",
+   "label": "Consultant"
+  },
+  {
+   "fieldname": "titles_section",
+   "fieldtype": "Section Break",
+   "label": "Title & Specialty"
+  },
+  {
+   "fieldname": "title_ar",
+   "fieldtype": "Data",
+   "label": "Title (Arabic)",
+   "reqd": 0,
+   "description": "Badge, e.g. استشاري / Consultant."
+  },
+  {
+   "fieldname": "title_en",
+   "fieldtype": "Data",
+   "label": "Title (English)",
+   "description": "Badge, e.g. استشاري / Consultant."
+  },
+  {
+   "fieldname": "titles_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "specialty_ar",
+   "fieldtype": "Data",
+   "label": "Specialty / Qualification (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "specialty_en",
+   "fieldtype": "Data",
+   "label": "Specialty / Qualification (English)"
+  },
+  {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "Description"
+  },
+  {
+   "fieldname": "short_description_ar",
+   "fieldtype": "Small Text",
+   "label": "Short Description (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "short_description_en",
+   "fieldtype": "Small Text",
+   "label": "Short Description (English)"
+  },
+  {
+   "fieldname": "full_description_ar",
+   "fieldtype": "Text",
+   "label": "Full Description (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "full_description_en",
+   "fieldtype": "Text",
+   "label": "Full Description (English)"
+  },
+  {
+   "fieldname": "services_section",
+   "fieldtype": "Section Break",
+   "label": "Services"
+  },
+  {
+   "fieldname": "services",
+   "fieldtype": "Table MultiSelect",
+   "label": "Services",
+   "options": "Website Doctor Service"
+  },
+  {
+   "fieldname": "publish_section",
+   "fieldtype": "Section Break",
+   "label": "Publishing"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled (published)",
+   "default": "1",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "display_order",
+   "fieldtype": "Int",
+   "label": "Display Order",
+   "default": "0",
+   "in_list_view": 1,
+   "description": "Lower numbers appear first."
+  },
+  {
+   "fieldname": "publish_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "show_on_website",
+   "fieldtype": "Check",
+   "label": "Show on Website",
+   "default": "1",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "show_on_mobile",
+   "fieldtype": "Check",
+   "label": "Show on Mobile App",
+   "default": "1",
+   "in_standard_filter": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Clinic Content Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Clinic Content Editor",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "links": [],
+ "sort_field": "display_order",
+ "sort_order": "ASC",
+ "states": [],
+ "row_format": "Dynamic",
+ "make_attachments_public": 1,
+ "track_changes": 1,
+ "quick_entry": 0,
+ "title_field": "full_name_ar",
+ "show_title_field_in_link": 1,
+ "search_fields": "full_name_en,doctor",
+ "autoname": "hash",
+ "image_field": "photo"
+}

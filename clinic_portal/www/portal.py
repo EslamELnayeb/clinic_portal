@@ -1,0 +1,39 @@
+import frappe
+
+from clinic_portal.api.auth import session_info
+
+no_cache = 1
+
+
+def get_context(context):
+	# Booking browse works for guests; login-only screens are guarded by the API + router.
+	frappe.db.commit()
+	context.no_cache = 1
+	context.boot = frappe._dict(
+		{
+			"site_name": frappe.local.site,
+			"socketio_port": frappe.conf.socketio_port,
+			"csrf_token": frappe.sessions.get_csrf_token(),
+			"lang": frappe.local.lang or "ar",
+			# No patient names in the HTML shell: it is the one thing a browser might keep.
+			"session": {k: v for k, v in session_info().items() if k != "patients"},
+			"clinic": _clinic_contact(),
+		}
+	)
+	return context
+
+
+def _clinic_contact():
+	# Contact details and the clinic name live in the Website & Mobile CMS (single source).
+	s = frappe.get_cached_doc("Clinic Portal Settings")
+	c = frappe.get_cached_doc("Contact Information")
+	return {
+		"name": frappe.get_cached_doc("Website and Mobile Settings").get("clinic_name_ar") or "مجمع توكير الطبي",
+		"phone": c.get("phone"),
+		"whatsapp": "".join(ch for ch in (c.get("whatsapp") or "") if ch.isdigit()),
+		"hours": c.get("working_hours_ar"),
+		"address": c.get("address_ar"),
+		"maps_url": c.get("maps_url"),
+		"booking_enabled": bool(s.get("enable_booking")),
+		"registration_enabled": bool(s.get("enable_registration")),
+	}

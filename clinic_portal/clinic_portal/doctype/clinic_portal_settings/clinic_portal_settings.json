@@ -1,0 +1,238 @@
+{
+ "actions": [],
+ "creation": "2026-09-27 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "booking_section",
+  "enable_booking",
+  "booking_window_days",
+  "min_lead_minutes",
+  "cancel_cutoff_hours",
+  "column_break_booking",
+  "company",
+  "default_lead_source",
+  "customer_group",
+  "territory",
+  "doctor_section",
+  "doctor_can_set_status",
+  "registration_section",
+  "enable_registration",
+  "default_country",
+  "website_section",
+  "clinic_name_ar",
+  "clinic_name_en",
+  "clinic_phone",
+  "whatsapp_number",
+  "column_break_website",
+  "address_ar",
+  "maps_url",
+  "working_hours_ar",
+  "cache_section",
+  "catalog_built_on",
+  "catalog_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "booking_section",
+   "fieldtype": "Section Break",
+   "label": "Booking"
+  },
+  {
+   "fieldname": "enable_booking",
+   "fieldtype": "Check",
+   "label": "Enable Online Booking",
+   "default": "1"
+  },
+  {
+   "fieldname": "booking_window_days",
+   "fieldtype": "Int",
+   "label": "Booking Window (days)",
+   "default": "30",
+   "description": "How far ahead patients can book"
+  },
+  {
+   "fieldname": "min_lead_minutes",
+   "fieldtype": "Int",
+   "label": "Minimum Lead Time (minutes)",
+   "default": "120",
+   "description": "Slots starting sooner than this are hidden"
+  },
+  {
+   "fieldname": "cancel_cutoff_hours",
+   "fieldtype": "Int",
+   "label": "Cancel / Reschedule Cutoff (hours)",
+   "default": "4"
+  },
+  {
+   "fieldname": "column_break_booking",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "default_lead_source",
+   "fieldtype": "Link",
+   "label": "Lead Source for Portal Bookings",
+   "options": "Lead Source"
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group for New Patients",
+   "options": "Customer Group"
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "label": "Territory for New Patients",
+   "options": "Territory"
+  },
+  {
+   "fieldname": "doctor_section",
+   "fieldtype": "Section Break",
+   "label": "Doctor View"
+  },
+  {
+   "fieldname": "doctor_can_set_status",
+   "fieldtype": "Check",
+   "label": "Doctors Can Update Status",
+   "default": "0",
+   "description": "Allow doctors to mark waiting attend / Attended / No-show from the portal"
+  },
+  {
+   "fieldname": "registration_section",
+   "fieldtype": "Section Break",
+   "label": "Registration"
+  },
+  {
+   "fieldname": "enable_registration",
+   "fieldtype": "Check",
+   "label": "Enable Self-Registration",
+   "default": "1"
+  },
+  {
+   "fieldname": "default_country",
+   "fieldtype": "Link",
+   "label": "Country for New Patients",
+   "options": "Country",
+   "default": "Saudi Arabia"
+  },
+  {
+   "fieldname": "website_section",
+   "fieldtype": "Section Break",
+   "label": "Website (moved)",
+   "description": "The clinic name and contact details are now managed in Website & Mobile → Settings and Contact Information. These old values are kept only for reference.",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "clinic_name_ar",
+   "fieldtype": "Data",
+   "label": "Clinic Name (Arabic)",
+   "default": "مجمع توكير الطبي",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "clinic_name_en",
+   "fieldtype": "Data",
+   "label": "Clinic Name (English)",
+   "default": "2Care Medical Complex",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "clinic_phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone",
+   "default": "0535222751",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "whatsapp_number",
+   "fieldtype": "Data",
+   "label": "WhatsApp Number (international)",
+   "default": "966535222751",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_website",
+   "fieldtype": "Column Break",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "address_ar",
+   "fieldtype": "Small Text",
+   "label": "Address (Arabic)",
+   "default": "شمال الرياض، المملكة العربية السعودية",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "maps_url",
+   "fieldtype": "Data",
+   "label": "Google Maps Link",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "working_hours_ar",
+   "fieldtype": "Small Text",
+   "label": "Working Hours (Arabic)",
+   "default": "يومياً من 2:00 م حتى 10:00 م",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cache_section",
+   "fieldtype": "Section Break",
+   "label": "Booking Catalog Cache",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "catalog_built_on",
+   "fieldtype": "Datetime",
+   "label": "Catalog Built On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "catalog_json",
+   "fieldtype": "Long Text",
+   "label": "Catalog (JSON)",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-09-29 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Clinic Portal",
+ "name": "Clinic Portal Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1,
+ "track_changes": 1
+}

@@ -1,0 +1,237 @@
+{
+ "actions": [],
+ "creation": "2026-09-29 12:00:00.000000",
+ "modified": "2026-09-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Website Service",
+ "module": "Clinic Website",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "field_order": [
+  "main_section",
+  "title_ar",
+  "title_en",
+  "slug",
+  "main_col",
+  "category",
+  "icon",
+  "image",
+  "text_section",
+  "short_description_ar",
+  "short_description_en",
+  "full_description_ar",
+  "full_description_en",
+  "booking_section",
+  "booking_group",
+  "booking_search",
+  "booking_col",
+  "linked_services",
+  "publish_section",
+  "enabled",
+  "display_order",
+  "publish_col",
+  "show_on_website",
+  "show_on_mobile"
+ ],
+ "fields": [
+  {
+   "fieldname": "main_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "title_ar",
+   "fieldtype": "Data",
+   "label": "Service Name (Arabic)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "title_en",
+   "fieldtype": "Data",
+   "label": "Service Name (English)"
+  },
+  {
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "label": "URL Key",
+   "unique": 1,
+   "read_only_depends_on": "eval:!doc.__islocal",
+   "description": "Used in links (e.g. /services#svc-implants). Generated from the English name."
+  },
+  {
+   "fieldname": "main_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "label": "Category",
+   "reqd": 1,
+   "default": "Dental",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "Dental\nDermatology\nCosmetic\nOther"
+  },
+  {
+   "fieldname": "icon",
+   "fieldtype": "Select",
+   "label": "Icon",
+   "options": "\ntooth\ncheck\nsurgery\nroot\northo\nimplant\ncrown\nsparkle\nveneer\nkids\nleaf\naward\nshield\ncal\nmobile\nlock\nbolt\nclock\nphone\npin\nuser\nheart\nstar",
+   "default": "tooth"
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Image",
+   "description": "Optional. Replaces the icon."
+  },
+  {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "Description"
+  },
+  {
+   "fieldname": "short_description_ar",
+   "fieldtype": "Small Text",
+   "label": "Short Description (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "short_description_en",
+   "fieldtype": "Small Text",
+   "label": "Short Description (English)"
+  },
+  {
+   "fieldname": "full_description_ar",
+   "fieldtype": "Text",
+   "label": "Full Description (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "full_description_en",
+   "fieldtype": "Text",
+   "label": "Full Description (English)"
+  },
+  {
+   "fieldname": "booking_section",
+   "fieldtype": "Section Break",
+   "label": "Booking",
+   "description": "How “Book this service” opens the booking wizard."
+  },
+  {
+   "fieldname": "booking_group",
+   "fieldtype": "Select",
+   "label": "Booking Group",
+   "options": "\ndental\nderma"
+  },
+  {
+   "fieldname": "booking_search",
+   "fieldtype": "Data",
+   "label": "Booking Search Text",
+   "description": "Pre-fills the service search, e.g. زراع."
+  },
+  {
+   "fieldname": "booking_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "linked_services",
+   "fieldtype": "Table MultiSelect",
+   "label": "Clinic Services",
+   "options": "Website Service Link",
+   "description": "Optional: clinic services this card stands for (shown as a list; used by the mobile app)."
+  },
+  {
+   "fieldname": "publish_section",
+   "fieldtype": "Section Break",
+   "label": "Publishing"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled (published)",
+   "default": "1",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "display_order",
+   "fieldtype": "Int",
+   "label": "Display Order",
+   "default": "0",
+   "in_list_view": 1,
+   "description": "Lower numbers appear first."
+  },
+  {
+   "fieldname": "publish_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "show_on_website",
+   "fieldtype": "Check",
+   "label": "Show on Website",
+   "default": "1",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "show_on_mobile",
+   "fieldtype": "Check",
+   "label": "Show on Mobile App",
+   "default": "1",
+   "in_standard_filter": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Clinic Content Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Clinic Content Editor",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "links": [],
+ "sort_field": "display_order",
+ "sort_order": "ASC",
+ "states": [],
+ "row_format": "Dynamic",
+ "make_attachments_public": 1,
+ "track_changes": 1,
+ "quick_entry": 0,
+ "title_field": "title_ar",
+ "show_title_field_in_link": 1,
+ "search_fields": "title_en,category",
+ "autoname": "hash"
+}

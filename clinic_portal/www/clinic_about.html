@@ -1,0 +1,54 @@
+{% extends "clinic_portal/templates/clinic/base.html" %}
+{% from "clinic_portal/templates/clinic/macros.html" import page_hero, cta_band with context %}
+
+{% block content %}
+{% set about = home.about %}
+{{ page_hero(t("من نحن"), about.title if about and about.title else t("من نحن"), None, about.description if about else None) }}
+
+{% if about and about.image %}
+<section class="sec tight-top"><div class="wrap"><img class="about-img rv" src="{{ about.image }}" alt="" width="1200" height="520" loading="lazy" decoding="async" /></div></section>
+{% endif %}
+
+{% set vision, mission = home.vision, home.mission %}
+{% if vision or mission or home["values"] %}
+<section class="sec tight-top">
+  <div class="wrap">
+    {% if vision and vision.text %}
+    <span class="badge rv"><i></i>{{ vision.title or t("رؤيتنا") }}</span>
+    <p class="vision" id="vision">{% for w in vision.text.split() %}<span class="wd{% if loop.index > loop.length - 4 %} hl{% endif %}">{{ w }}</span> {% endfor %}</p>
+    {% endif %}
+    <div class="about-row rv">
+      {% if mission and mission.text %}<div class="cell mission"><span class="k">{{ mission.title or t("رسالتنا") }}</span><p>{{ mission.text }}</p></div>{% endif %}
+      {% if stats.services %}<div class="cell"><span class="k">{{ t("خدمات متخصصة للأسنان") }}</span><span class="num lat" data-count="{{ stats.services }}">{{ '%02d' % stats.services }}</span></div>{% endif %}
+      {% if stats.doctors %}<div class="cell"><span class="k">{{ t("أطباء أسنان") }}{% if stats.consultants %}{{ t("، منهم") }} {{ labels.consultants }}{% endif %}</span><span class="num lat" data-count="{{ stats.doctors }}">{{ '%02d' % stats.doctors }}</span></div>{% endif %}
+      {% if stats.patients >= 1000 %}<div class="cell"><span class="k">{{ t("مريض في سجلات المجمع") }}</span><span class="num lat">+<span data-count="{{ stats.patients // 1000 }}">{{ stats.patients // 1000 }}</span><small>{{ t("ألف") }}</small></span></div>{% endif %}
+      {% if home["values"] %}<div class="cell values"><span class="k">{{ t("قيمنا") }}</span><div class="vals">{% for v in home["values"] %}<span{% if v.text %} title="{{ v.text }}"{% endif %}>{{ v.title }}</span>{% endfor %}</div></div>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if home.highlights %}
+<section class="sec lazy-sec soft-bg">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="badge rv"><i></i>{{ t("لماذا توكير") }}</span><h2 class="h2 rv">{{ t("رعاية تبدأ قبل") }}<br /><span class="two">{{ t("دخولك العيادة.") }}</span></h2></div>
+    </div>
+    {% include "clinic_portal/templates/clinic/why.html" %}
+  </div>
+</section>
+{% endif %}
+
+{% set keys = nav|map(attribute="key")|list %}
+<section class="sec">
+  <div class="wrap">
+    <div class="quick-links">
+      {% if "services" in keys %}<a class="ql rv" href="{{ lp }}/services"><span class="sico"><svg><use href="#s-tooth"/></svg></span><span><b>{{ t("خدماتنا") }}</b><span>{{ t("تعرّف على خدماتنا والأطباء المختصين بها") }}</span></span><svg class="go"><use href="#i-arrow"/></svg></a>{% endif %}
+      {% if "doctors" in keys %}<a class="ql rv" href="{{ lp }}/doctors"><span class="sico"><svg><use href="#i-award"/></svg></span><span><b>{{ t("أطباؤنا") }}</b><span>{{ labels.doctors }}{% if stats.consultants %}{{ t("، منهم") }} {{ labels.consultants }}{% endif %}</span></span><svg class="go"><use href="#i-arrow"/></svg></a>{% endif %}
+      {% if "contact" in keys %}<a class="ql rv" href="{{ lp }}/contact"><span class="sico"><svg><use href="#i-pin"/></svg></span><span><b>{{ t("تواصل معنا") }}</b><span>{{ hours or t("الهاتف وواتساب والموقع") }}</span></span><svg class="go"><use href="#i-arrow"/></svg></a>{% endif %}
+    </div>
+  </div>
+</section>
+
+{{ cta_band() }}
+{% endblock %}

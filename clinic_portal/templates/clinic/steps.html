@@ -1,0 +1,5 @@
+<ol class="steps">
+  {% for s in home.booking_steps %}
+  <li class="rv"><span class="num lat">{{ '%02d' % loop.index }}</span><h3>{{ s.title }}</h3>{% if s.text %}<p>{{ s.text }}</p>{% endif %}</li>
+  {% endfor %}
+</ol>

@@ -1,0 +1,194 @@
+{
+ "actions": [],
+ "creation": "2026-09-29 12:00:00.000000",
+ "modified": "2026-09-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Website and Mobile Settings",
+ "module": "Clinic Website",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 1,
+ "editable_grid": 0,
+ "field_order": [
+  "branding_tab",
+  "website_enabled",
+  "mobile_enabled",
+  "names_section",
+  "clinic_name_ar",
+  "clinic_name_en",
+  "images_section",
+  "logo",
+  "favicon",
+  "colors_col",
+  "primary_color",
+  "secondary_color",
+  "sections_tab",
+  "sections_help",
+  "sections",
+  "pages_section",
+  "show_about_page",
+  "show_services_page",
+  "pages_col",
+  "show_doctors_page",
+  "show_contact_page"
+ ],
+ "fields": [
+  {
+   "fieldname": "branding_tab",
+   "fieldtype": "Tab Break",
+   "label": "Branding"
+  },
+  {
+   "fieldname": "website_enabled",
+   "fieldtype": "Check",
+   "label": "Website Enabled",
+   "default": "1",
+   "description": "Off: public pages show a short maintenance notice (the employee portal keeps working)."
+  },
+  {
+   "fieldname": "mobile_enabled",
+   "fieldtype": "Check",
+   "label": "Mobile Content Enabled",
+   "default": "1",
+   "description": "Off: the content API returns no content for the mobile app."
+  },
+  {
+   "fieldname": "names_section",
+   "fieldtype": "Section Break",
+   "label": "Clinic"
+  },
+  {
+   "fieldname": "clinic_name_ar",
+   "fieldtype": "Data",
+   "label": "Clinic Name (Arabic)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "clinic_name_en",
+   "fieldtype": "Data",
+   "label": "Clinic Name (English)"
+  },
+  {
+   "fieldname": "images_section",
+   "fieldtype": "Section Break",
+   "label": "Logo & Colours"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo"
+  },
+  {
+   "fieldname": "favicon",
+   "fieldtype": "Attach Image",
+   "label": "Favicon",
+   "description": "Square PNG, at least 64×64."
+  },
+  {
+   "fieldname": "colors_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "Primary Colour",
+   "description": "Leave empty to keep the approved 2Care colours. Check that text on it stays readable."
+  },
+  {
+   "fieldname": "secondary_color",
+   "fieldtype": "Color",
+   "label": "Secondary Colour"
+  },
+  {
+   "fieldname": "sections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Sections"
+  },
+  {
+   "fieldname": "sections_help",
+   "fieldtype": "HTML",
+   "options": "<p class='text-muted'>Which content blocks appear on the website and in the mobile app. Row order = display order. Hidden blocks keep their content.</p>"
+  },
+  {
+   "fieldname": "sections",
+   "fieldtype": "Table",
+   "label": "Sections",
+   "options": "Website Section"
+  },
+  {
+   "fieldname": "pages_section",
+   "fieldtype": "Section Break",
+   "label": "Website Pages",
+   "description": "Hidden pages disappear from the menu and return “not found”."
+  },
+  {
+   "fieldname": "show_about_page",
+   "fieldtype": "Check",
+   "label": "About",
+   "default": "1"
+  },
+  {
+   "fieldname": "show_services_page",
+   "fieldtype": "Check",
+   "label": "Services",
+   "default": "1"
+  },
+  {
+   "fieldname": "pages_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "show_doctors_page",
+   "fieldtype": "Check",
+   "label": "Doctors",
+   "default": "1"
+  },
+  {
+   "fieldname": "show_contact_page",
+   "fieldtype": "Check",
+   "label": "Contact",
+   "default": "1"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0,
+   "write": 1
+  },
+  {
+   "role": "Clinic Content Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0,
+   "write": 1
+  },
+  {
+   "role": "Clinic Content Editor",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0
+  }
+ ],
+ "links": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "row_format": "Dynamic",
+ "make_attachments_public": 1,
+ "track_changes": 1
+}

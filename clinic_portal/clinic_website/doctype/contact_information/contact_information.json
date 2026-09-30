@@ -1,0 +1,155 @@
+{
+ "actions": [],
+ "creation": "2026-09-29 12:00:00.000000",
+ "modified": "2026-09-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Contact Information",
+ "module": "Clinic Website",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 1,
+ "editable_grid": 0,
+ "field_order": [
+  "phones_section",
+  "phone",
+  "whatsapp",
+  "phones_col",
+  "email",
+  "emergency_phone",
+  "address_section",
+  "address_ar",
+  "address_en",
+  "maps_url",
+  "hours_section",
+  "working_hours_ar",
+  "working_hours_en",
+  "social_section",
+  "social_links"
+ ],
+ "fields": [
+  {
+   "fieldname": "phones_section",
+   "fieldtype": "Section Break",
+   "label": "Phone"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone Number",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "whatsapp",
+   "fieldtype": "Data",
+   "label": "WhatsApp Number",
+   "description": "International format, e.g. 9665XXXXXXXX."
+  },
+  {
+   "fieldname": "phones_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "emergency_phone",
+   "fieldtype": "Data",
+   "label": "Emergency Contact",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "address_section",
+   "fieldtype": "Section Break",
+   "label": "Location"
+  },
+  {
+   "fieldname": "address_ar",
+   "fieldtype": "Small Text",
+   "label": "Address (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "address_en",
+   "fieldtype": "Small Text",
+   "label": "Address (English)"
+  },
+  {
+   "fieldname": "maps_url",
+   "fieldtype": "Data",
+   "label": "Google Maps URL",
+   "options": "URL"
+  },
+  {
+   "fieldname": "hours_section",
+   "fieldtype": "Section Break",
+   "label": "Working Hours"
+  },
+  {
+   "fieldname": "working_hours_ar",
+   "fieldtype": "Data",
+   "label": "Working Hours (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "working_hours_en",
+   "fieldtype": "Data",
+   "label": "Working Hours (English)"
+  },
+  {
+   "fieldname": "social_section",
+   "fieldtype": "Section Break",
+   "label": "Social Media"
+  },
+  {
+   "fieldname": "social_links",
+   "fieldtype": "Table",
+   "label": "Social Media",
+   "options": "Website Social Link",
+   "description": "Row order = display order. Disabled rows are hidden."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0,
+   "write": 1
+  },
+  {
+   "role": "Clinic Content Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0,
+   "write": 1
+  },
+  {
+   "role": "Clinic Content Editor",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 0
+  }
+ ],
+ "links": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "row_format": "Dynamic",
+ "track_changes": 1,
+ "make_attachments_public": 1
+}

@@ -1,0 +1,178 @@
+{
+ "actions": [],
+ "creation": "2026-09-27 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "doctor",
+  "doctor_name",
+  "is_bookable",
+  "sort_order",
+  "column_break_main",
+  "display_name_ar",
+  "display_name_en",
+  "service_group",
+  "provider_type",
+  "slot_minutes",
+  "profile_section",
+  "photo",
+  "title_ar",
+  "title_en",
+  "column_break_profile",
+  "bio_ar",
+  "bio_en",
+  "services_section",
+  "services"
+ ],
+ "fields": [
+  {
+   "fieldname": "doctor",
+   "fieldtype": "Link",
+   "label": "Doctor",
+   "options": "Doctor",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "doctor_name",
+   "fieldtype": "Data",
+   "label": "Doctor Name (desk)",
+   "fetch_from": "doctor.first_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_bookable",
+   "fieldtype": "Check",
+   "label": "Bookable Online",
+   "default": "1",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sort_order",
+   "fieldtype": "Int",
+   "label": "Sort Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "display_name_ar",
+   "fieldtype": "Data",
+   "label": "Display Name (Arabic)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "display_name_en",
+   "fieldtype": "Data",
+   "label": "Display Name (English)"
+  },
+  {
+   "fieldname": "service_group",
+   "fieldtype": "Select",
+   "label": "Service Group",
+   "options": "\nخدمات الاسنان\nخدمات الجلدية",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "provider_type",
+   "fieldtype": "Select",
+   "label": "Provider Type",
+   "options": "\nDoctor\nRoom / Device",
+   "description": "Empty = detected from the name (\"Dr.\" prefix = Doctor)"
+  },
+  {
+   "fieldname": "slot_minutes",
+   "fieldtype": "Int",
+   "label": "Slot Length (minutes)",
+   "description": "Empty = Doctor's Time Per Appointment"
+  },
+  {
+   "fieldname": "profile_section",
+   "fieldtype": "Section Break",
+   "label": "Public Profile"
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "Photo"
+  },
+  {
+   "fieldname": "title_ar",
+   "fieldtype": "Data",
+   "label": "Title (Arabic)",
+   "description": "e.g. أخصائي تقويم الأسنان"
+  },
+  {
+   "fieldname": "title_en",
+   "fieldtype": "Data",
+   "label": "Title (English)"
+  },
+  {
+   "fieldname": "column_break_profile",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bio_ar",
+   "fieldtype": "Small Text",
+   "label": "Bio (Arabic)"
+  },
+  {
+   "fieldname": "bio_en",
+   "fieldtype": "Small Text",
+   "label": "Bio (English)"
+  },
+  {
+   "fieldname": "services_section",
+   "fieldtype": "Section Break",
+   "label": "Services Offered Online"
+  },
+  {
+   "fieldname": "services",
+   "fieldtype": "Table",
+   "label": "Services",
+   "options": "Portal Doctor Service"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-09-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Clinic Portal",
+ "name": "Portal Doctor Profile",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Healthcare Administrator",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:doctor",
+ "naming_rule": "By fieldname",
+ "title_field": "display_name_ar",
+ "image_field": "photo",
+ "track_changes": 1
+}

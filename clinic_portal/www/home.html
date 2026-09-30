@@ -1,0 +1,125 @@
+{% extends "clinic_portal/templates/clinic/base.html" %}
+{% from "clinic_portal/templates/clinic/macros.html" import cta_band, doctor_card, ico with context %}
+
+{% block content %}
+{% set hero = home.hero %}
+{% if hero %}
+<!-- ============ HERO (the only page with the 3D tooth) ============ -->
+<section class="hero">
+  <div class="frame">
+    <div class="mesh" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="hero-meta lat" aria-hidden="true"><span>RIYADH · KSA</span><span>2care.sa</span></div>
+    <div class="hero-in">
+      <div class="hero-copy">
+        {% if hero.tagline %}<span class="badge blurin"><i></i>{{ hero.tagline }}</span>{% endif %}
+        <h1><span class="ln"><span>{{ hero.title }}</span></span>{% if hero.subtitle %}<span class="ln"><span class="two">{{ hero.subtitle }}</span></span>{% endif %}</h1>
+        {% if hero.description %}<p class="lead blurin">{{ hero.description }}</p>{% endif %}
+        <div class="hero-ctas blurin">
+          <a class="pbtn solid lg" href="{{ hero_link }}">{{ hero.button_text or t("احجز موعدك") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
+          {% if doctors and pages.doctors %}<a class="pbtn lg" href="{{ lp }}/doctors">{{ t("تعرّف على أطبائنا") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>{% endif %}
+        </div>
+        {% if hero.points %}
+        <ul class="trust blurin">
+          {% for p in hero.points %}<li>{{ ico(p.icon or "check") }}{{ p.title }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+
+      <div class="hero-visual{% if hero.image %} has-img{% endif %}" aria-hidden="true">
+        {% if hero.image %}
+        <img class="hero-img" src="{{ hero.image }}" alt="" width="560" height="560" fetchpriority="high" decoding="async" />
+        {% else %}
+        <div class="orbit o1"></div><div class="orbit o2"></div>
+        <div class="glow"></div>
+        <canvas id="tooth3d"></canvas>
+        <svg class="tooth-fallback" viewBox="0 0 190 220" fill="none">
+          <defs>
+            <linearGradient id="tf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E8F5FC"/><stop offset="1" stop-color="#F4E6F1"/></linearGradient>
+            <linearGradient id="ts" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#357BBD"/><stop offset=".6" stop-color="#89D4ED"/><stop offset="1" stop-color="#C99BC1"/></linearGradient>
+          </defs>
+          <path d="M95 40c-17-14-34-20-51-16-28 7-38 36-30 64 5 19 12 35 15 56 3 23 8 50 23 50 17 0 17-38 23-53 4-10 12-13 20-13s16 3 20 13c6 15 6 53 23 53 15 0 20-27 23-50 3-21 10-37 15-56 8-28-2-57-30-64-17-4-34 2-51 16z" fill="url(#tf)" stroke="url(#ts)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M52 62c11 6 24 9 36 9" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+        </svg>
+        {% endif %}
+        {% set pts = hero.points %}
+        {% if pts|length > 1 %}<div class="chip c1"><span class="dt">{{ ico(pts[-1].icon or "lock") }}</span><span><b>{{ pts[-1].title }}</b>{% if pts[-1].text %}<span>{{ pts[-1].text }}</span>{% endif %}</span></div>{% endif %}
+        {% if stats.doctors %}<div class="chip c2"><span class="dt lil"><svg><use href="#i-award"/></svg></span><span><b>{{ labels.doctors }}</b>{% if stats.consultants %}<span>{{ t("منهم") }} {{ labels.consultants }}</span>{% endif %}</span></div>{% endif %}
+        {% if pts %}<div class="chip c3"><span class="dt">{{ ico(pts[0].icon or "bolt") }}</span><span><b>{{ pts[0].title }}</b>{% if pts[0].text %}<span>{{ pts[0].text }}</span>{% endif %}</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if home["values"] %}
+<div class="marq" role="region" aria-label="{{ t("قيمنا:") }} {{ home['values']|map(attribute='title')|join(t('، ')) }}">
+  <div class="mtrack" aria-hidden="true">
+    {% for r in range(2) %}{% for v in home["values"] %}<span>{{ v.title }}</span><i></i>{% endfor %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if services %}
+<!-- ============ SERVICES (teaser → /services) ============ -->
+<section class="sec lazy-sec">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="badge rv"><i></i>{{ t("خدماتنا") }}</span><h2 class="h2 rv">{{ t("رعاية متكاملة،") }}<br /><span class="two">{{ t("تحت سقف واحد.") }}</span></h2></div>
+      {% if "services" in nav|map(attribute="key")|list %}<a class="more-link rv" href="{{ lp }}/services">{{ t("كل الخدمات") }}<svg><use href="#i-arrow"/></svg></a>{% endif %}
+    </div>
+    <div class="svc-grid">
+      {% for s in services %}
+      <a class="svc-tile rv{% if s.category != 'Dental' %} derma-tile{% endif %}" href="{{ lp ~ '/services#svc-' ~ s.slug if pages.services else s.booking_url }}">
+        <span class="sico">{% if s.image %}<img src="{{ s.image }}" alt="" width="32" height="32" loading="lazy" decoding="async" />{% else %}{{ ico(s.icon) }}{% endif %}</span>
+        <span class="st"><b>{{ s.title }}</b>{% if s.short_description %}<span>{{ s.short_description }}</span>{% endif %}</span>
+        <svg class="go"><use href="#i-arrow"/></svg>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if doctors %}
+<!-- ============ DOCTORS (teaser → /doctors) ============ -->
+<section class="sec lazy-sec soft-bg">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="badge rv"><i></i>{{ t("أطباؤنا") }}</span><h2 class="h2 rv">{{ t("أطباء تثق بخبرتهم،") }}<br /><span class="two">{{ t("وتطمئن لرعايتهم.") }}</span></h2></div>
+      {% if "doctors" in nav|map(attribute="key")|list %}<a class="more-link rv" href="{{ lp }}/doctors">{{ t("كل الأطباء") }}<svg><use href="#i-arrow"/></svg></a>{% endif %}
+    </div>
+    <div class="doc-row">
+      {% for d in doctors %}{{ doctor_card(d, compact=True) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if home.highlights %}
+<!-- ============ WHY ============ -->
+<section class="sec lazy-sec">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="badge rv"><i></i>{{ t("لماذا توكير") }}</span><h2 class="h2 rv">{{ t("رعاية تبدأ قبل") }}<br /><span class="two">{{ t("دخولك العيادة.") }}</span></h2></div>
+      {% if "about" in nav|map(attribute="key")|list %}<a class="more-link rv" href="{{ lp }}/about">{{ t("تعرّف علينا") }}<svg><use href="#i-arrow"/></svg></a>{% endif %}
+    </div>
+    {% include "clinic_portal/templates/clinic/why.html" %}
+  </div>
+</section>
+{% endif %}
+
+{% if home.booking_steps %}
+<!-- ============ HOW TO BOOK ============ -->
+<section class="sec lazy-sec how">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="badge rv"><i></i>{{ t("الحجز الإلكتروني") }}</span><h2 class="h2 rv">{{ t("موعدك في") }}<br /><span class="two">{{ t("خطوات بسيطة.") }}</span></h2></div>
+      <p class="lead rv">{{ t("بدون انتظار على الهاتف. يُسجَّل الحجز مباشرة في جدول المجمع.") }}</p>
+    </div>
+    {% include "clinic_portal/templates/clinic/steps.html" %}
+  </div>
+</section>
+{% endif %}
+
+{{ cta_band() }}
+{% endblock %}

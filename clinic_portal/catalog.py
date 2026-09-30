@@ -1,0 +1,201 @@
+"""What can be booked online: services and the providers (doctors, rooms, devices) offering them.
+
+Default (no setup needed): learned from the last LOOKBACK_DAYS of Client Appointment CT — a provider
+offers a service it delivered at least MIN_VISITS times — limited to enabled Doctor records that
+have a Physician Schedule.
+
+Portal Doctor Profile overrides per provider: `is_bookable = 0` hides it; a services table
+replaces the learned list; display names, title, photo and provider type come from the profile.
+
+Building it scans a year of appointments (~7 s on this database), so patients never wait for it:
+the last build is kept in redis AND in Clinic Portal Settings (survives `bench clear-cache`), an
+hourly scheduler job rebuilds it, and a stale copy (> STALE_SECONDS) triggers a background refresh
+while still being served. Only a profile change (or the very first request) builds inline.
+"""
+
+import json
+import re
+
+import frappe
+from frappe.utils import add_days, cint, get_datetime, now_datetime, nowdate
+
+CACHE_KEY = "clinic_portal:catalog:v3"
+STALE_SECONDS = 60 * 60
+SETTINGS = "Clinic Portal Settings"
+LOOKBACK_DAYS = 365
+MIN_VISITS = 3
+DOCTOR = "Doctor"
+RESOURCE = "Room / Device"
+
+
+def clear_cache(*args, **kwargs):
+	"""Drop every copy (a profile changed) and rebuild in the background."""
+	frappe.cache.delete_value(CACHE_KEY)
+	frappe.db.set_single_value(SETTINGS, {"catalog_json": None, "catalog_built_on": None})
+	_enqueue_refresh()
+
+
+def refresh() -> dict:
+	"""Rebuild and store the catalog. Hourly scheduler job; also called in the background."""
+	data = _build()
+	built_on = now_datetime()
+	frappe.db.set_single_value(
+		SETTINGS, {"catalog_json": json.dumps(data, default=str), "catalog_built_on": built_on}
+	)
+	frappe.cache.set_value(CACHE_KEY, {"data": data, "built_on": str(built_on)})
+	# Website pages show which doctors can be booked online: re-render them from the new catalog.
+	from clinic_portal import cms
+
+	cms.clear_cache()
+	return data
+
+
+def get_catalog() -> dict:
+	entry = frappe.cache.get_value(CACHE_KEY)
+	if entry is None:
+		raw, built_on = frappe.db.get_value(SETTINGS, SETTINGS, ["catalog_json", "catalog_built_on"])
+		if not raw:
+			return refresh()  # first request ever / right after a profile change
+		entry = {"data": json.loads(raw), "built_on": str(built_on)}
+		frappe.cache.set_value(CACHE_KEY, entry)
+	if (now_datetime() - get_datetime(entry["built_on"])).total_seconds() > STALE_SECONDS:
+		_enqueue_refresh()  # serve the stale copy now, fresh one on the next request
+	return entry["data"]
+
+
+def _enqueue_refresh():
+	if frappe.flags.in_test:
+		return
+	frappe.enqueue(
+		"clinic_portal.catalog.refresh", queue="short", job_id="clinic_portal_catalog_refresh",
+		deduplicate=True, enqueue_after_commit=True,
+	)
+
+
+def get_provider(doctor: str) -> dict | None:
+	return get_catalog()["providers"].get(doctor)
+
+
+def _clean_name(first, last) -> str:
+	name = " ".join(filter(None, [(first or "").strip(), (last or "").strip()]))
+	return re.sub(r"^\s*(dr|د)\s*\.?\s*", "", name, flags=re.I).strip()
+
+
+def _is_doctor_name(first) -> bool:
+	return bool(re.match(r"^\s*(dr|د)\s*\.", first or "", flags=re.I))
+
+
+def _clean_label(label: str) -> str:
+	"""Display form: no stray punctuation/whitespace from the Services master ("مراجعه ." → "مراجعه")."""
+	return re.sub(r"\s+", " ", re.sub(r"^[\s.\-،,_]+|[\s.\-،,_]+$", "", label or "")).strip()
+
+
+def _norm_label(label: str) -> str:
+	s = re.sub(r"[ً-ْـ.،,\-_()]", " ", (label or "").lower())
+	s = s.translate(str.maketrans("أإآىة", "ااايه"))
+	return re.sub(r"\s+", " ", s).strip()
+
+
+def _merge_duplicate_services(services: dict, providers: dict):
+	"""The Services master has spelling variants of the same service ("مراجعه ." / "مراجعة").
+	Show one entry per normalized name and group: the most booked record wins, providers merge."""
+	by_key: dict[tuple, list] = {}
+	for s in services.values():
+		by_key.setdefault((s["group"], _norm_label(s["label"])), []).append(s)
+	for variants in by_key.values():
+		if len(variants) < 2:
+			continue
+		variants.sort(key=lambda s: -s["visits"])
+		keep = variants[0]
+		for dup in variants[1:]:
+			keep["visits"] += dup["visits"]
+			for p in dup["providers"]:
+				if p not in keep["providers"]:
+					keep["providers"].append(p)
+				offered = providers[p]["services"]
+				if keep["name"] not in offered:
+					offered.append(keep["name"])
+			del services[dup["name"]]
+
+
+def _build() -> dict:
+	doctors = frappe.get_all(
+		"Doctor",
+		filters={"disabled": 0, "physician_schedule": ("is", "set")},
+		fields=["name", "first_name", "last_name", "image", "time_per_appointment"],
+	)
+	by_name = {d.name: d for d in doctors}
+	if not by_name:
+		return {"providers": {}, "services": {}}
+
+	profiles = {p.doctor: p for p in (frappe.get_doc("Portal Doctor Profile", n) for n in frappe.get_all("Portal Doctor Profile", pluck="name"))}
+
+	learned = frappe.db.sql(
+		"""SELECT physician, service, COUNT(*) AS visits FROM `tabClient Appointment CT`
+		WHERE appointment_date >= %s AND status != 'Cancelled' AND IFNULL(service, '') != ''
+			AND physician IN %s
+		GROUP BY physician, service HAVING visits >= %s""",
+		(add_days(nowdate(), -LOOKBACK_DAYS), tuple(by_name), MIN_VISITS),
+		as_dict=True,
+	)
+	offered: dict[str, dict[str, int]] = {}
+	for row in learned:
+		offered.setdefault(row.physician, {})[row.service] = cint(row.visits)
+
+	for doctor, profile in profiles.items():
+		if profile.services and doctor in by_name:
+			offered[doctor] = {r.service: offered.get(doctor, {}).get(r.service, 0) for r in profile.services}
+
+	service_names = {s for per in offered.values() for s in per}
+	services_meta = {
+		s.name: s
+		for s in frappe.get_all(
+			"Services", filters={"name": ("in", list(service_names) or [""])}, fields=["name", "service", "service_group"]
+		)
+	}
+
+	# Photo fallback: the published photo from the Website & Mobile CMS (uploaded once, used everywhere).
+	cms_photos = dict(frappe.get_all("Website Doctor", filters={"enabled": 1, "doctor": ("is", "set"), "photo": ("is", "set")},
+	                                 fields=["doctor", "photo"], as_list=True)) if frappe.db.table_exists("Website Doctor") else {}
+
+	providers, services = {}, {}
+	for doctor, per_service in offered.items():
+		d = by_name.get(doctor)
+		profile = profiles.get(doctor)
+		if not d or (profile and not profile.is_bookable):
+			continue
+		per_service = {s: n for s, n in per_service.items() if s in services_meta}
+		if not per_service:
+			continue
+		clean = _clean_name(d.first_name, d.last_name)
+		kind = (profile and profile.get("provider_type")) or (DOCTOR if _is_doctor_name(d.first_name) else RESOURCE)
+		groups = [services_meta[s].service_group for s in per_service]
+		providers[doctor] = {
+			"doctor": doctor,
+			"kind": kind,
+			"name_ar": (profile and profile.display_name_ar) or (f"د. {clean}" if kind == DOCTOR else clean),
+			"name_en": (profile and profile.display_name_en) or (f"Dr. {clean}" if kind == DOCTOR else clean),
+			"title_ar": profile and profile.title_ar,
+			"title_en": profile and profile.title_en,
+			"bio_ar": profile and profile.bio_ar,
+			"bio_en": profile and profile.bio_en,
+			"photo": (profile and profile.photo) or cms_photos.get(doctor) or d.image,
+			"service_group": (profile and profile.service_group) or max(set(groups), key=groups.count),
+			"slot_minutes": cint(profile and profile.slot_minutes) or cint(d.time_per_appointment) or 30,
+			"visits": sum(per_service.values()),
+			"services": sorted(per_service, key=per_service.get, reverse=True),
+			"sort_order": cint(profile and profile.sort_order),
+		}
+		for s, n in per_service.items():
+			meta = services_meta[s]
+			entry = services.setdefault(
+				s, {"name": s, "label": _clean_label(meta.service), "group": meta.service_group or "", "visits": 0, "providers": []}
+			)
+			entry["visits"] += n
+			entry["providers"].append(doctor)
+
+	_merge_duplicate_services(services, providers)
+	for entry in services.values():
+		# doctors before rooms/devices, then busiest first
+		entry["providers"].sort(key=lambda p: (providers[p]["kind"] != DOCTOR, -providers[p]["visits"]))
+	return {"providers": providers, "services": services}

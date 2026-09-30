@@ -1,0 +1,94 @@
+{% extends "clinic_portal/templates/clinic/base.html" %}
+{% from "clinic_portal/templates/clinic/macros.html" import page_hero, cta_band, ico, empty_state with context %}
+
+{% block content %}
+{{ page_hero(t("الخدمات"), t("خدماتنا،"), t("تحت سقف واحد."), t("اختر الخدمة لتتعرّف عليها وعلى الأطباء المختصين بها، ثم احجز مباشرة من جدول المجمع.")) }}
+
+<section class="sec tight-top services" id="dental">
+  <div class="wrap">
+    {% if services %}
+    {% set total = '%02d' % services|length %}
+    <div class="explorer">
+      <div class="list" role="tablist" aria-label="{{ t("الخدمات") }}" id="svcList">
+        {% for s in services %}
+        <button type="button" class="row" role="tab" id="sv{{ loop.index0 }}" data-slug="{{ s.slug }}" aria-controls="svcStage" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">
+          <span class="sico">{{ ico(s.icon) }}</span>
+          <span class="rt">{{ s.title }}</span>
+          <span class="n lat">{{ '%02d' % loop.index }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="stage" id="svcStage" role="tabpanel" aria-labelledby="sv0" aria-live="polite">
+        {% for s in services %}
+        {% set docs = service_doctors[s.slug] %}
+        <div class="panel{% if loop.first %} on{% endif %}" {% if not loop.first %}hidden{% endif %}>
+          <span class="bn lat" aria-hidden="true">{{ '%02d' % loop.index }}</span>
+          <div class="st-top">
+            <div><span class="lbl">{{ t("الخدمة") }} {{ '%02d' % loop.index }} {{ t("من") }} {{ total }}</span><h2>{{ s.title }}</h2></div>
+            <span class="big-ico" aria-hidden="true">{% if s.image %}<img src="{{ s.image }}" alt="" width="64" height="64" loading="lazy" decoding="async" />{% else %}{{ ico(s.icon) }}{% endif %}</span>
+          </div>
+          {% if s.full_description or s.short_description %}<p class="desc">{{ s.full_description or s.short_description }}</p>{% endif %}
+          {% if docs %}
+          <div class="docs"><span class="lbl">{{ t("الأطباء المختصون") }}</span>
+            <div class="dlist">
+              {% for d in docs %}
+              <a class="dch" href="{{ lp ~ '/doctors#dr-' ~ d.slug if pages.doctors else d.booking_url }}">
+                {% if d.photo %}<img src="{{ d.photo }}" alt="" loading="lazy" decoding="async" width="36" height="36" />{% else %}<span class="mono" aria-hidden="true">{{ d.initial }}</span>{% endif %}{{ d.name }}
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          {% if s.examples and lang == 'en' %}
+          {# clinic service names are Arabic-only: English shows the count, not the list #}
+          <div class="docs"><span class="lbl">{{ s.examples_count }} {{ t("خدمة متاحة للحجز الإلكتروني") }}</span></div>
+          {% elif s.examples %}
+          <div class="docs"><span class="lbl">{% if s.examples_count > s.examples|length %}{{ t("من") }} {{ s.examples_count }} {{ t("خدمة متاحة للحجز الإلكتروني") }}{% else %}{{ t("تشمل") }}{% endif %}</span>
+            {% if lang == 'ar' %}<ul class="chips">{% for e in s.examples %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+          {% endif %}
+          <a class="pbtn solid" href="{{ s.booking_url }}">{{ t("احجز هذه الخدمة") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    {{ empty_state(t("نحدّث قائمة خدماتنا حالياً"), t("تواصل معنا أو احجز موعدك وسنرتب لك الخدمة المناسبة.")) }}
+    {% endif %}
+  </div>
+</section>
+
+{% if before_after %}
+<!-- ============ BEFORE / AFTER ============ -->
+{% set has_photos = before_after|selectattr("type", "equalto", "photo")|list %}
+<section class="sec stories" id="smile">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="badge rv"><i></i>{{ t("قبل وبعد") }}</span><h2 class="h2 rv">{{ t("نتائج العلاج،") }}<br /><span class="two">{{ t("قبل وبعد.") }}</span></h2></div>
+      <p class="lead rv">{{ t("اسحب المؤشر للمقارنة.") }}{% if has_photos %} {{ t("الصور منشورة بموافقة المرضى، والنتائج تختلف من حالة لأخرى.") }}{% else %} {{ t("هذه رسوم توضيحية مبسّطة وليست صور مرضى أو نتائج مضمونة.") }}{% endif %} {{ t("يحدد طبيبك الخطة المناسبة لحالتك.") }}</p>
+    </div>
+    <div class="ba-grid">
+      <div class="ba rv" id="ba">
+        <div class="layer before" id="baBefore"></div>
+        <div class="layer after" id="baAfter"></div>
+        <span class="line" aria-hidden="true"></span>
+        <button class="knob" type="button" id="knob" role="slider" aria-label="{{ t("مقارنة قبل وبعد") }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg><use href="#i-back"/></svg><svg><use href="#i-next"/></svg></button>
+        <span class="tagb t-before">{{ t("قبل") }}</span>
+        <span class="tagb t-after">{{ t("بعد") }}</span>
+        <span class="illus" id="baNote">{{ t("رسم توضيحي — ليس نتيجة مريض") }}</span>
+      </div>
+      <div class="cases rv" id="cases" role="group" aria-label="{{ t("الحالات") }}">
+        {% for c in before_after %}
+        <button type="button" class="case" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-kind="{{ c.type }}"
+          {% if c.type == 'photo' %}data-before="{{ c.before_image }}" data-after="{{ c.after_image }}"{% else %}data-type="{{ c.illustration }}"{% endif %}>
+          <span class="ci lat">{{ '%02d' % loop.index }}</span><span><b>{{ c.title }}</b>{% if c.description %}<span>{{ c.description }}</span>{% endif %}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{{ cta_band(t("لست متأكداً من الخدمة المناسبة؟"), t("احجز استشارة، وسيحدد طبيبك الخطة المناسبة لحالتك.")) }}
+{% endblock %}

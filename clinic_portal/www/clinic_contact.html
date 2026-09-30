@@ -1,0 +1,39 @@
+{% extends "clinic_portal/templates/clinic/base.html" %}
+{% from "clinic_portal/templates/clinic/macros.html" import page_hero, cta_band, social_icon with context %}
+
+{% block content %}
+{{ page_hero(t("تواصل معنا"), t("نسعد"), t("بخدمتك."), t("للحجز والاستفسار تواصل معنا بالهاتف أو واتساب، أو زرنا في المجمع بشمال الرياض.")) }}
+
+<section class="sec tight-top">
+  <div class="wrap">
+    {% if visible.contact %}
+    <div class="contact-grid">
+      {% if phone %}<a class="ccard rv" href="tel:{{ phone }}"><span class="cico"><svg><use href="#i-phone"/></svg></span><span class="k">{{ t("اتصل بنا") }}</span><strong dir="ltr">{{ phone_display }}</strong><span class="act-l">{{ t("اتصال") }}<svg><use href="#i-arrow"/></svg></span></a>{% endif %}
+      {% if whatsapp %}<a class="ccard rv" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener"><span class="cico wa-c"><svg><use href="#i-wa"/></svg></span><span class="k">{{ t("واتساب") }}</span><strong>{{ t("راسلنا الآن") }}</strong><span class="act-l">{{ t("فتح المحادثة") }}<svg><use href="#i-arrow"/></svg></span></a>{% endif %}
+      {% if contact.email %}<a class="ccard rv" href="mailto:{{ contact.email }}"><span class="cico"><svg><use href="#i-mail"/></svg></span><span class="k">{{ t("البريد الإلكتروني") }}</span><strong dir="ltr">{{ contact.email }}</strong><span class="act-l">{{ t("إرسال رسالة") }}<svg><use href="#i-arrow"/></svg></span></a>{% endif %}
+      {% if hours %}<div class="ccard rv"><span class="cico"><svg><use href="#i-clock"/></svg></span><span class="k">{{ t("ساعات العمل") }}</span><strong>{{ hours }}</strong></div>{% endif %}
+      {% if address or maps_url %}<a class="ccard rv"{% if maps_url %} href="{{ maps_url }}" target="_blank" rel="noopener"{% endif %}><span class="cico"><svg><use href="#i-pin"/></svg></span><span class="k">{{ t("موقعنا") }}</span><strong>{{ address or t("الرياض") }}</strong>{% if maps_url %}<span class="act-l">{{ t("افتح في الخرائط") }}<svg><use href="#i-arrow"/></svg></span>{% endif %}</a>{% endif %}
+      {% if contact.emergency_phone %}<a class="ccard rv" href="tel:{{ contact.emergency_phone }}"><span class="cico"><svg><use href="#i-alarm"/></svg></span><span class="k">{{ t("للحالات الطارئة") }}</span><strong dir="ltr">{{ contact.emergency_phone }}</strong><span class="act-l">{{ t("اتصال") }}<svg><use href="#i-arrow"/></svg></span></a>{% endif %}
+    </div>
+    {% if social %}
+    <div class="soc social-row rv">{% for s in social %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ social_icon(s) }}{{ s.label }}</a>{% endfor %}</div>
+    {% endif %}
+    {% endif %}
+
+    <div class="portals rv">
+      <a class="portal-card" href="/portal">
+        <span class="si"><svg><use href="#i-user"/></svg></span>
+        <span><b>{{ t("بوابة المرضى") }}</b><span>{{ t("احجز وتابع مواعيدك وعدّلها أو ألغها.") }}</span></span>
+        <svg class="go"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="portal-card" href="{{ lp }}/staff">
+        <span class="si lil"><svg><use href="#i-briefcase"/></svg></span>
+        <span><b>{{ t("بوابة الموظفين") }}</b><span>{{ t("دخول موظفي المجمع إلى نظام العمل.") }}</span></span>
+        <svg class="go"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+{{ cta_band() }}
+{% endblock %}

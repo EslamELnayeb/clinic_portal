@@ -1,0 +1,172 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"hdr1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Website & Mobile Content</b></span>\", \"col\": 12}}, {\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Homepage Content\", \"col\": 3}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Doctors\", \"col\": 3}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Services\", \"col\": 3}}, {\"id\": \"sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Before & After\", \"col\": 3}}, {\"id\": \"sc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Contact Information\", \"col\": 3}}, {\"id\": \"sc6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Social Media\", \"col\": 3}}, {\"id\": \"sp1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"cd1\", \"type\": \"card\", \"data\": {\"card_name\": \"Content\", \"col\": 4}}, {\"id\": \"cd2\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-09-29 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "website",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Website & Mobile",
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "Content",
+   "hidden": 0,
+   "link_count": 4,
+   "onboard": 0,
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Doctors",
+   "link_type": "DocType",
+   "link_to": "Website Doctor",
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_count": 0,
+   "dependencies": ""
+  },
+  {
+   "type": "Link",
+   "label": "Services",
+   "link_type": "DocType",
+   "link_to": "Website Service",
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_count": 0,
+   "dependencies": ""
+  },
+  {
+   "type": "Link",
+   "label": "Before & After",
+   "link_type": "DocType",
+   "link_to": "Website Before After",
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_count": 0,
+   "dependencies": ""
+  },
+  {
+   "type": "Link",
+   "label": "Homepage Content",
+   "link_type": "DocType",
+   "link_to": "Website Content",
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_count": 0,
+   "dependencies": ""
+  },
+  {
+   "type": "Card Break",
+   "label": "Setup",
+   "hidden": 0,
+   "link_count": 2,
+   "onboard": 0,
+   "is_query_report": 0
+  },
+  {
+   "type": "Link",
+   "label": "Settings & Sections",
+   "link_type": "DocType",
+   "link_to": "Website and Mobile Settings",
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_count": 0,
+   "dependencies": ""
+  },
+  {
+   "type": "Link",
+   "label": "Contact & Social Media",
+   "link_type": "DocType",
+   "link_to": "Contact Information",
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_count": 0,
+   "dependencies": ""
+  }
+ ],
+ "modified": "2026-09-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Clinic Website",
+ "name": "Website & Mobile",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Clinic Content Manager"
+  },
+  {
+   "role": "Clinic Content Editor"
+  }
+ ],
+ "sequence_id": 30.0,
+ "shortcuts": [
+  {
+   "label": "Settings",
+   "link_to": "Website and Mobile Settings",
+   "type": "DocType",
+   "color": "Grey",
+   "doc_view": ""
+  },
+  {
+   "label": "Homepage Content",
+   "link_to": "Website Content",
+   "type": "DocType",
+   "color": "Blue",
+   "doc_view": ""
+  },
+  {
+   "label": "Doctors",
+   "link_to": "Website Doctor",
+   "type": "DocType",
+   "color": "Blue",
+   "doc_view": ""
+  },
+  {
+   "label": "Services",
+   "link_to": "Website Service",
+   "type": "DocType",
+   "color": "Blue",
+   "doc_view": ""
+  },
+  {
+   "label": "Before & After",
+   "link_to": "Website Before After",
+   "type": "DocType",
+   "color": "Pink",
+   "doc_view": ""
+  },
+  {
+   "label": "Contact Information",
+   "link_to": "Contact Information",
+   "type": "DocType",
+   "color": "Green",
+   "doc_view": ""
+  },
+  {
+   "label": "Social Media",
+   "link_to": "Contact Information",
+   "type": "DocType",
+   "color": "Green",
+   "doc_view": ""
+  }
+ ],
+ "title": "Website & Mobile"
+}

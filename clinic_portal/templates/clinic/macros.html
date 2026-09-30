@@ -1,0 +1,80 @@
+{# Shared building blocks for the website pages. Import with context:
+   {% from "clinic_portal/templates/clinic/macros.html" import page_hero, cta_band, doctor_card, ico, social_icon with context %} #}
+
+{# CMS icon names → sprite symbols (service glyphs are s-*, interface icons i-*). #}
+{% macro ico(name, cls="") -%}
+{%- set glyphs = ["tooth", "check", "surgery", "root", "ortho", "implant", "crown", "sparkle", "veneer", "kids"] -%}
+<svg{% if cls %} class="{{ cls }}"{% endif %}><use href="#{{ 's-' if name in glyphs else 'i-' }}{{ name or 'tooth' }}"/></svg>
+{%- endmacro %}
+
+{% macro social_icon(s) -%}
+{%- if s.icon %}<img src="{{ s.icon }}" alt="" width="18" height="18" loading="lazy" decoding="async" />
+{%- elif s.platform == "WhatsApp" %}<svg><use href="#i-wa"/></svg>
+{%- else %}<svg><use href="#p-{{ s.platform|lower if s.platform in ['Instagram','Facebook','X','TikTok','Snapchat','LinkedIn','YouTube'] else 'other' }}"/></svg>{% endif -%}
+{%- endmacro %}
+
+{% macro page_hero(label, heading, accent, lead) %}
+<section class="phero">
+  <div class="wrap">
+    <div class="phero-frame">
+      <div class="mesh soft" aria-hidden="true"><i></i><i></i><i></i></div>
+      <nav class="crumbs" aria-label="{{ t("مسار التنقل") }}">
+        <ol>
+          <li><a href="{{ home_url }}"><svg><use href="#i-home"/></svg>{{ t("الرئيسية") }}</a></li>
+          <li aria-current="page"><svg class="sep"><use href="#i-chev"/></svg>{{ label }}</li>
+        </ol>
+      </nav>
+      <h1>{{ heading }}{% if accent %} <span class="two">{{ accent }}</span>{% endif %}</h1>
+      {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+      {% if caller %}<div class="phero-actions">{{ caller() }}</div>{% endif %}
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{% macro cta_band(heading=t("جاهز لحجز موعدك؟"), text=t("اختر الخدمة والطبيب، وستظهر لك الأوقات المتاحة فعلياً في جدول المجمع.")) %}
+<section class="sec tight lazy-sec">
+  <div class="wrap">
+    <div class="cta-band rv">
+      <div>
+        <h2>{{ heading }}</h2>
+        <p>{{ text }}</p>
+      </div>
+      <div class="cta-actions">
+        <a class="pbtn light" href="{{ lp }}/book">{{ t("احجز موعدك") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
+        {% if whatsapp %}<a class="pbtn glass" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ t("واتساب") }}<span class="ico"><svg><use href="#i-wa"/></svg></span></a>
+        {% elif phone %}<a class="pbtn glass" href="tel:{{ phone }}">{{ t("اتصل بنا") }}<span class="ico"><svg><use href="#i-phone"/></svg></span></a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{% macro doctor_card(d, compact=False) %}
+<article class="doc rv{% if compact %} compact{% endif %}" id="dr-{{ d.slug }}">
+  <div class="doc-pic{% if not d.photo %} no-photo{% endif %}">
+    {% if d.photo %}<img src="{{ d.photo }}" alt="{{ t("صورة") }} {{ d.name }}" width="400" height="520" loading="lazy" decoding="async" />
+    {% else %}<span class="mono-big" aria-hidden="true">{{ d.initial }}</span>{% endif %}
+    {% if d.title %}<span class="tg{% if not d.is_consultant %} dr{% endif %}">{{ d.title }}</span>{% endif %}
+  </div>
+  <div class="doc-body">
+    <h3>{{ d.name }}</h3>
+    {% if d.specialty %}<p class="cred">{{ d.specialty }}</p>{% endif %}
+    {% if not compact %}
+    {% if d.short_description %}<p class="doc-desc">{{ d.short_description }}</p>{% endif %}
+    {% if d.service_ids and service_titles and pages.services %}
+    <ul class="doc-svcs" aria-label="{{ t("الخدمات") }}">{% for sid in d.service_ids if service_titles[sid] %}<li><a href="{{ lp }}/services#svc-{{ sid }}">{{ service_titles[sid] }}</a></li>{% endfor %}</ul>
+    {% endif %}
+    {% endif %}
+    <a class="doc-book" href="{{ d.booking_url }}">{{ t("احجز مع الطبيب") }}<svg><use href="#i-arrow"/></svg></a>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro empty_state(title, text) %}
+<div class="empty rv">
+  <span class="si"><svg><use href="#i-info"/></svg></span>
+  <div><b>{{ title }}</b>{% if text %}<p>{{ text }}</p>{% endif %}</div>
+  <a class="more-link" href="{{ lp }}/book">{{ t("احجز موعدك") }}<svg><use href="#i-arrow"/></svg></a>
+</div>
+{% endmacro %}

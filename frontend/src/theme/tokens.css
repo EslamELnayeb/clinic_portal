@@ -1,0 +1,62 @@
+/* ------------------------------------------------------------------
+   2Care brand tokens — SINGLE place to change colours (shared look with the
+   public website). Values are "R G B" triplets so Tailwind can apply opacity.
+   Light values pass WCAG AA; dark values were chosen so every text token stays
+   ≥ 4.5:1 on the dark surfaces.
+   The theme is chosen in theme.js (/assets/clinic_portal/website/theme.js),
+   which sets <html data-theme="light|dark"> before first paint.
+   ------------------------------------------------------------------ */
+:root {
+  --brand-50: 238 246 252;
+  --brand-100: 214 234 247;
+  --brand-500: 103 175 218;
+  --brand-600: 42 104 166;
+  --brand-700: 36 95 158;
+  --brand-900: 14 38 66;
+  --accent-400: 226 194 220;
+  --accent-500: 142 90 133;
+
+  --ink: 10 27 46;
+  --muted: 71 90 109;
+  --surface: 255 255 255;
+  --canvas: 245 249 252;
+  --line: 227 235 242;
+  /* call-to-action pills (website .pbtn.solid) */
+  --cta: 10 27 46;
+  --cta-hover: 21 50 79;
+
+  --hero-bg: radial-gradient(80% 90% at 20% 70%, #D8EFF9 0%, #EEF6FB 45%, #ffffff 78%);
+  --grad-text: linear-gradient(90deg, #245F9E 0%, #3B86C0 45%, #9A6590 100%);
+  --deco-1: #CFEAF7;
+  --deco-2: #F1DEEC;
+  --deco-3: #DDEEFB;
+  --deco-opacity: .55;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --brand-50: 18 40 62;
+  --brand-100: 26 56 88;
+  --brand-500: 121 188 235;
+  --brand-600: 110 178 230;   /* used for icons/links on dark surfaces */
+  --brand-700: 158 208 240;   /* text on brand-50/100 tints */
+  --brand-900: 222 238 250;
+  --accent-400: 120 78 128;
+  --accent-500: 234 196 226;
+
+  --ink: 234 242 249;
+  --muted: 156 176 194;
+  --surface: 19 34 50;
+  --canvas: 11 21 32;
+  --line: 36 55 74;
+  --cta: 42 104 166;
+  --cta-hover: 59 134 192;
+
+  --hero-bg: radial-gradient(80% 90% at 20% 70%, #12314A 0%, #0F2031 45%, #0B1520 78%);
+  --grad-text: linear-gradient(90deg, #8FCDF2 0%, #B5E0F5 45%, #E6BDDD 100%);
+  --deco-1: #1B4A6B;
+  --deco-2: #3B2746;
+  --deco-3: #16354F;
+  --deco-opacity: .45;
+  color-scheme: dark;
+}

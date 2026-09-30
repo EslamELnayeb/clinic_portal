@@ -1,0 +1,22 @@
+"""/book — pick a service (and optionally a doctor), then continue in the live booking flow (/portal/book)."""
+
+from clinic_portal import website
+
+no_cache = 0  # same HTML for every visitor: served from the page cache (cleared by cms.clear_cache)
+sitemap = 1
+
+
+def get_context(context):
+	website.build_context(
+		context, "book", title="احجز موعدك", scripts=("book.js",),
+		description="احجز موعدك في مجمع توكير الطبي إلكترونياً: اختر الخدمة والطبيب لترى الأوقات المتاحة فعلياً وتؤكد موعدك فوراً.",
+		description_en="Book online at 2Care Medical Complex: choose the service and doctor to see the real available times and confirm instantly.",
+	)
+	# Quick booking: service → its booking link and doctors; doctor → "book with" link (bookable only).
+	raw = context.raw  # tojson needs the unescaped text
+	services = raw["services"] if raw["visible"]["services"] else []
+	context.book_data = {
+		"services": {s["slug"]: {"title": s["title"], "url": s["booking_url"], "doctors": s["doctor_ids"]} for s in services},
+		"doctors": {d["slug"]: d["booking_url"] for d in raw["doctors"] if d["bookable"]},
+	}
+	return context

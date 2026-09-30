@@ -1,0 +1,28 @@
+{
+  "name": "clinic-portal-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=/assets/clinic_portal/frontend/ && yarn copy-html-entry",
+    "copy-html-entry": "cp ../clinic_portal/public/frontend/index.html ../clinic_portal/www/portal.html",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pinia": "^2.0.33",
+    "socket.io-client": "^4.7.2",
+    "vue": "^3.5.13",
+    "vue-router": "^4.2.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "autoprefixer": "^10.4.14",
+    "postcss": "^8.4.5",
+    "tailwindcss": "^3.4.15",
+    "vite": "^5.4.21",
+    "vite-plugin-pwa": "^0.21.2",
+    "workbox-build": "^7.3.0",
+    "workbox-window": "^7.3.0"
+  }
+}

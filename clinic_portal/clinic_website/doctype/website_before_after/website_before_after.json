@@ -1,0 +1,227 @@
+{
+ "actions": [],
+ "creation": "2026-09-29 12:00:00.000000",
+ "modified": "2026-09-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Website Before After",
+ "module": "Clinic Website",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "field_order": [
+  "main_section",
+  "title_ar",
+  "title_en",
+  "main_col",
+  "service",
+  "media_type",
+  "illustration",
+  "images_section",
+  "before_image",
+  "images_col",
+  "after_image",
+  "consent_section",
+  "patient_consent",
+  "consent_reference",
+  "text_section",
+  "description_ar",
+  "description_en",
+  "publish_section",
+  "enabled",
+  "display_order",
+  "publish_col",
+  "show_on_website",
+  "show_on_mobile"
+ ],
+ "fields": [
+  {
+   "fieldname": "main_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "title_ar",
+   "fieldtype": "Data",
+   "label": "Title (Arabic)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "title_en",
+   "fieldtype": "Data",
+   "label": "Title (English)"
+  },
+  {
+   "fieldname": "main_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "service",
+   "fieldtype": "Link",
+   "label": "Service",
+   "options": "Website Service",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "media_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Photo\nIllustration",
+   "default": "Photo",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "illustration",
+   "fieldtype": "Select",
+   "label": "Illustration",
+   "options": "\nveneers\northo\nimplant\nclean",
+   "depends_on": "eval:doc.media_type=='Illustration'",
+   "mandatory_depends_on": "eval:doc.media_type=='Illustration'"
+  },
+  {
+   "fieldname": "images_section",
+   "fieldtype": "Section Break",
+   "label": "Images",
+   "depends_on": "eval:doc.media_type=='Photo'"
+  },
+  {
+   "fieldname": "before_image",
+   "fieldtype": "Attach Image",
+   "label": "Before Image",
+   "mandatory_depends_on": "eval:doc.media_type=='Photo'"
+  },
+  {
+   "fieldname": "images_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "after_image",
+   "fieldtype": "Attach Image",
+   "label": "After Image",
+   "mandatory_depends_on": "eval:doc.media_type=='Photo'"
+  },
+  {
+   "fieldname": "consent_section",
+   "fieldtype": "Section Break",
+   "label": "Patient Consent",
+   "depends_on": "eval:doc.media_type=='Photo'"
+  },
+  {
+   "fieldname": "patient_consent",
+   "fieldtype": "Check",
+   "label": "Patient consent confirmed",
+   "description": "Required to publish patient photos: the patient agreed in writing to their use on the website and app, and the photos show no identifying details."
+  },
+  {
+   "fieldname": "consent_reference",
+   "fieldtype": "Data",
+   "label": "Consent Reference",
+   "description": "Where the signed consent is kept (optional)."
+  },
+  {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "Description"
+  },
+  {
+   "fieldname": "description_ar",
+   "fieldtype": "Small Text",
+   "label": "Description (Arabic)",
+   "reqd": 0
+  },
+  {
+   "fieldname": "description_en",
+   "fieldtype": "Small Text",
+   "label": "Description (English)"
+  },
+  {
+   "fieldname": "publish_section",
+   "fieldtype": "Section Break",
+   "label": "Publishing"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled (published)",
+   "default": "1",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "display_order",
+   "fieldtype": "Int",
+   "label": "Display Order",
+   "default": "0",
+   "in_list_view": 1,
+   "description": "Lower numbers appear first."
+  },
+  {
+   "fieldname": "publish_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "show_on_website",
+   "fieldtype": "Check",
+   "label": "Show on Website",
+   "default": "1",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "show_on_mobile",
+   "fieldtype": "Check",
+   "label": "Show on Mobile App",
+   "default": "1",
+   "in_standard_filter": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Clinic Content Manager",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Clinic Content Editor",
+   "read": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0,
+   "export": 0,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "links": [],
+ "sort_field": "display_order",
+ "sort_order": "ASC",
+ "states": [],
+ "row_format": "Dynamic",
+ "make_attachments_public": 1,
+ "track_changes": 1,
+ "quick_entry": 0,
+ "title_field": "title_ar",
+ "autoname": "hash"
+}

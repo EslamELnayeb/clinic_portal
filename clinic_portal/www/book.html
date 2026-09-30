@@ -1,0 +1,85 @@
+{% extends "clinic_portal/templates/clinic/base.html" %}
+{% from "clinic_portal/templates/clinic/macros.html" import page_hero, ico with context %}
+
+{% block content %}
+{{ page_hero(t("الحجز"), t("موعدك،"), t("كما يناسبك."), t("اختر الخدمة والطبيب، وستظهر لك الأوقات المتاحة فعلياً في جدول المجمع لتؤكد موعدك فوراً.")) }}
+
+<section class="sec tight-top" id="book">
+  <div class="wrap">
+    <div class="book-frame">
+      <div class="mesh soft" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="fcard" id="quickBook" data-enabled="{{ booking_enabled }}" data-wa="{{ whatsapp }}">
+        {% if booking_enabled %}
+        <form id="qbForm" novalidate>
+          <div class="prog" aria-hidden="true"><span id="qbTxt" dir="ltr">1 / 2</span><div class="tr"><div class="fl" id="qbFill"></div></div></div>
+          <fieldset class="qb-step">
+            <legend><span class="stepn lat">1</span>{{ t("ما الخدمة التي تحتاجها؟") }}</legend>
+            <div class="svc-picks" id="qbSvc" role="radiogroup" aria-label="{{ t("الخدمة") }}">
+              {% for s in services %}
+              <button type="button" role="radio" aria-checked="false" data-slug="{{ s.slug }}">{{ ico(s.icon) }}{{ s.title }}</button>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <div class="fld">
+            <label for="qbDoc"><span class="stepn lat">2</span>{{ t("الطبيب المفضل") }}</label>
+            <div class="select"><select id="qbDoc"><option value="">{{ t("الأنسب لحالتي") }}</option>{% for d in doctors if d.bookable %}<option value="{{ d.slug }}">{{ d.name }}</option>{% endfor %}</select></div>
+            <p class="hint" id="qbDocHint">{{ t("يمكنك ترك الاختيار لنا، وسنعرض لك الأطباء المتاحين للخدمة.") }}</p>
+          </div>
+          <p class="err" id="qbErr" role="alert" hidden>{{ t("اختر الخدمة أولاً لنعرض لك الأوقات المتاحة.") }}</p>
+          <button class="pbtn solid fsub" type="submit" id="qbGo"><span class="qb-lbl">{{ t("اعرض الأوقات المتاحة") }}</span><span class="ico"><svg><use href="#i-arrow"/></svg></span></button>
+          <p class="note"><svg><use href="#i-lock"/></svg>{{ t("تسجّل الدخول ببوابة المرضى لتأكيد الحجز. بياناتك تُستخدم لموعدك فقط.") }}</p>
+          {% if whatsapp %}<a class="wa-alt" id="qbWa" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>{{ t("تفضّل التواصل؟ أرسل طلبك عبر واتساب") }}</a>{% endif %}
+        </form>
+        {% else %}
+        <div class="closed" role="status">
+          <span class="ok"><svg><use href="#i-phone"/></svg></span>
+          <h2>{{ t("الحجز الإلكتروني متوقف مؤقتاً") }}</h2>
+          <p>{{ t("يسعدنا ترتيب موعدك مباشرة عبر الهاتف أو واتساب.") }}</p>
+          <div class="closed-actions">
+            {% if phone %}<a class="pbtn solid" href="tel:{{ phone }}">{{ t("اتصل بنا") }}<span class="ico"><svg><use href="#i-phone"/></svg></span></a>{% endif %}
+            {% if whatsapp %}<a class="pbtn" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ t("واتساب") }}<span class="ico"><svg><use href="#i-wa"/></svg></span></a>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <aside class="book-side">
+        <h2>{{ t("تفضّل الحجز بالهاتف؟") }}</h2>
+        <div class="clist">
+          {% if phone %}<a href="tel:{{ phone }}"><span><svg><use href="#i-phone"/></svg>{{ t("للحجز والاستفسار") }}</span><span dir="ltr">{{ phone_display }}</span></a>{% endif %}
+          {% if whatsapp %}<a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener"><span><svg><use href="#i-wa"/></svg>{{ t("واتساب") }}</span><span>{{ t("راسلنا مباشرة") }}</span></a>{% endif %}
+          {% if maps_url %}<a href="{{ maps_url }}" target="_blank" rel="noopener"><span><svg><use href="#i-pin"/></svg>{{ t("العنوان") }}</span><span>{{ t("افتح في الخرائط") }}</span></a>{% endif %}
+        </div>
+        <div class="have-acc">
+          <span class="si"><svg><use href="#i-user"/></svg></span>
+          <span><b>{{ t("لديك موعد؟") }}</b><span>{{ t("تابعه أو عدّله أو ألغه من بوابة المرضى.") }}</span></span>
+          <a class="more-link" href="/portal/appointments">{{ t("مواعيدي") }}<svg><use href="#i-arrow"/></svg></a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% if home.booking_steps %}
+<section class="sec lazy-sec how">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="badge rv"><i></i>{{ t("كيف يتم الحجز") }}</span><h2 class="h2 rv">{{ t("موعدك في") }}<br /><span class="two">{{ t("ثلاث خطوات.") }}</span></h2></div>
+      <p class="lead rv">{{ t("بدون انتظار على الهاتف. يُسجَّل الحجز مباشرة في جدول المجمع.") }}</p>
+    </div>
+    {% include "clinic_portal/templates/clinic/steps.html" %}
+    <div class="portal-promo rv">
+      <div class="pp-copy">
+        <h3>{{ t("بوابة المرضى على جوالك") }}</h3>
+        <p>{{ t("ثبّت البوابة كتطبيق على جوالك للوصول السريع لمواعيدك — بدون متجر تطبيقات.") }}</p>
+      </div>
+      <a class="pbtn light lg" href="/portal">{{ t("افتح بوابة المرضى") }}<span class="ico"><svg><use href="#i-mobile"/></svg></span></a>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block data %}
+<script>window.TWOCARE={{ book_data|tojson }};</script>
+{% endblock %}
