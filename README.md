@@ -174,7 +174,17 @@ Force it for testing with `/?gl=force`.
 
 ## Care Navigator (guided booking), v0.6
 
-Phase 0 (data readiness) is in place; nothing patient-facing has changed yet.
+Phase 0 (data readiness) and Phase 1 (booking a known service through a category's Booking Items)
+are in place. Until a category has enabled Booking Items, patients see exactly the old flow.
+
+- Phase 1: `/book` shows a "Type of visit" step when a category has several items and hands off
+  to `/portal/book?item=<Booking Item>&ch=web` (q/group/doctor still work for one release). The
+  PWA lists categories above the service list. `get_booking_catalog` returns `categories`;
+  `get_available_dates`, `get_slots`, `patient.book` and `patient.reschedule` accept an optional
+  `booking_item` (checked server-side: enabled for the channel, same service, eligible doctor;
+  417 otherwise). An item's duration keeps the doctor's slot grid and needs continuous free
+  working time. Appointments record Booking Channel (Website / Portal), Path and Category.
+  The Website Service form has *Online Booking → Suggest Booking Items*.
 
 - **Desk → Online Booking** (role *Online Booking Manager*): Booking Reasons (tree), Service
   Categories (Website Service → *Booking Items*), Doctor Coverage (Portal Doctor Profile →

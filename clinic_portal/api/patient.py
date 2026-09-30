@@ -91,9 +91,15 @@ def get_appointments(scope: str = "upcoming", customer: str | None = None):
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=10, seconds=60 * 60)
-def book(customer: str, doctor: str, service: str, date: str, time: str):
+def book(
+	customer: str, doctor: str, service: str, date: str, time: str, booking_item: str | None = None,
+	booking_reason: str | None = None, channel: str | None = None,
+):
 	_own_customer(customer)
-	doc = booking.lock_and_book(customer, doctor, service, date, time, booked_by=frappe.session.user)
+	doc = booking.lock_and_book(
+		customer, doctor, service, date, time, booked_by=frappe.session.user,
+		booking_item=booking_item, booking_reason=booking_reason, channel=channel,
+	)
 	return {
 		"name": doc.name,
 		"date": str(doc.appointment_date),
@@ -111,8 +117,8 @@ def cancel(appointment: str):
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=20, seconds=60 * 60)
-def reschedule(appointment: str, date: str, time: str):
-	booking.reschedule(_own_appointment(appointment), date, time, by_user=frappe.session.user)
+def reschedule(appointment: str, date: str, time: str, booking_item: str | None = None):
+	booking.reschedule(_own_appointment(appointment), date, time, by_user=frappe.session.user, booking_item=booking_item)
 	return {"name": appointment, "date": str(getdate(date)), "time": time}
 
 

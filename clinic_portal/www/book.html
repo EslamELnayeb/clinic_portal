@@ -20,8 +20,12 @@
               {% endfor %}
             </div>
           </fieldset>
+          <fieldset class="qb-step" id="qbItemStep" hidden>
+            <legend><span class="stepn lat">2</span>{{ t("نوع الزيارة") }}</legend>
+            <div class="svc-picks" id="qbItem" role="radiogroup" aria-label="{{ t("نوع الزيارة") }}"></div>
+          </fieldset>
           <div class="fld">
-            <label for="qbDoc"><span class="stepn lat">2</span>{{ t("الطبيب المفضل") }}</label>
+            <label for="qbDoc"><span class="stepn lat" id="qbDocN">2</span>{{ t("الطبيب المفضل") }}</label>
             <div class="select"><select id="qbDoc"><option value="">{{ t("الأنسب لحالتي") }}</option>{% for d in doctors if d.bookable %}<option value="{{ d.slug }}">{{ d.name }}</option>{% endfor %}</select></div>
             <p class="hint" id="qbDocHint">{{ t("يمكنك ترك الاختيار لنا، وسنعرض لك الأطباء المتاحين للخدمة.") }}</p>
           </div>

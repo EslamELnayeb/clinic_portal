@@ -43,6 +43,7 @@ const messages = {
 
     // booking
     step_service: 'الخدمة', step_provider: 'الطبيب', step_date: 'اليوم', step_time: 'الوقت', step_confirm: 'التأكيد',
+    categories: 'الأقسام', all_categories: 'كل الأقسام', choose_visit_type: 'اختر نوع الزيارة', visit_types: 'أنواع الزيارة: {0}',
     choose_service: 'ما الخدمة التي تحتاجها؟', search_service: 'ابحث عن خدمة…', popular: 'الأكثر طلباً', all_services: 'جميع الخدمات', show_all: 'عرض كل الخدمات ({0})',
     choose_provider: 'اختر الطبيب', choose_date: 'اختر اليوم المناسب', choose_time: 'اختر الوقت المناسب',
     kind_doctor: 'طبيب', kind_resource: 'جلسة / جهاز', only_provider: 'هذه الخدمة يقدمها {0} فقط', doctor_services: 'خدمات {0}', all_doctors: 'كل الأطباء',
@@ -151,6 +152,7 @@ const messages = {
     complete_profile_title: 'Complete your file', complete_profile_text: 'Some required details are missing. Complete them to be able to book.',
     complete_now: 'Complete now',
     step_service: 'Service', step_provider: 'Doctor', step_date: 'Day', step_time: 'Time', step_confirm: 'Confirm',
+    categories: 'Categories', all_categories: 'All categories', choose_visit_type: 'Choose the type of visit', visit_types: '{0} types of visit',
     choose_service: 'Which service do you need?', search_service: 'Search services…', popular: 'Most booked', all_services: 'All services', show_all: 'Show all services ({0})',
     choose_provider: 'Choose a doctor', choose_date: 'Choose a day', choose_time: 'Choose a time',
     kind_doctor: 'Doctor', kind_resource: 'Session / device', only_provider: 'This service is provided by {0} only', doctor_services: 'Services by {0}', all_doctors: 'All doctors',

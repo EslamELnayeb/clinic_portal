@@ -124,6 +124,7 @@ EN = {
 	"اختر الخدمة والطبيب، وستظهر لك الأوقات المتاحة فعلياً في جدول المجمع لتؤكد موعدك فوراً.": "Choose the service and doctor to see the real available times and confirm your appointment instantly.",
 	"ما الخدمة التي تحتاجها؟": "Which service do you need?",
 	"الطبيب المفضل": "Preferred doctor",
+	"نوع الزيارة": "Type of visit",
 	"الأنسب لحالتي": "Best match for me",
 	"يمكنك ترك الاختيار لنا، وسنعرض لك الأطباء المتاحين للخدمة.": "You can leave it to us — we'll show you the doctors available for the service.",
 	"اختر الخدمة أولاً لنعرض لك الأوقات المتاحة.": "Choose a service first so we can show you the available times.",

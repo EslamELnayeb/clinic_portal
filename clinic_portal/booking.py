@@ -46,7 +46,8 @@ def get_bookable_provider(doctor: str) -> dict:
 
 
 def check_service(provider: dict, service: str | None):
-	if service and service not in provider["services"]:
+	# A duplicate spelling counts as its canonical record (Clinic Portal Settings → Duplicates).
+	if service and service not in provider["services"] and catalog.canonical_service(service) not in provider["services"]:
 		frappe.throw(_("This doctor does not offer the selected service online."), BookingNotAllowed)
 
 
@@ -91,8 +92,24 @@ def _busy_from_appointments(appointments, default_duration: int, exclude: str | 
 	return busy
 
 
-def compute_free_slots(doctor: str, date, service: str | None = None, exclude_appointment: str | None = None):
+def _working_blocks(available_slots) -> list[tuple[int, int]]:
+	"""The doctor's schedule slots merged into continuous working blocks."""
+	blocks: list[list[int]] = []
+	for start, end in sorted((to_minutes(s["from_time"]), to_minutes(s["to_time"])) for s in available_slots):
+		if blocks and start <= blocks[-1][1]:
+			blocks[-1][1] = max(blocks[-1][1], end)
+		else:
+			blocks.append([start, end])
+	return [tuple(b) for b in blocks]
+
+
+def compute_free_slots(
+	doctor: str, date, service: str | None = None, exclude_appointment: str | None = None, duration: int | None = None
+):
 	"""Free slots for `doctor` on `date`.
+
+	Slots start on the doctor's own grid (slot length); `duration` (a Booking Item's length) only
+	changes how much continuous free working time each start needs.
 
 	:returns: (slots, duration) where slots is [{"time": "16:00", "end": "16:30"}, ...]
 	"""
@@ -102,19 +119,22 @@ def compute_free_slots(doctor: str, date, service: str | None = None, exclude_ap
 
 	date = getdate(date)
 	first_day, last_day = booking_window(settings)
-	duration = provider["slot_minutes"]
+	grid = provider["slot_minutes"]
+	duration = cint(duration) or grid
 	if date < first_day or date > last_day:
 		return [], duration
 
-	data = _schedule(date, doctor, duration)
+	data = _schedule(date, doctor, grid)
 	if not data:
 		return [], duration
 
+	blocks = _working_blocks(data["available_slots"])
 	candidates = []
 	for slot in data["available_slots"]:
 		start = to_minutes(slot["from_time"])
-		if start + duration <= DAY_MINUTES:
-			candidates.append((start, start + duration))
+		end = start + duration
+		if end <= DAY_MINUTES and any(b_start <= start and end <= b_end for b_start, b_end in blocks):
+			candidates.append((start, end))
 
 	busy = _busy_from_appointments(data["appointments"], duration, exclude_appointment)
 	busy += _time_off(date, doctor)
@@ -156,8 +176,8 @@ def _assert_no_conflict_locked(doctor, date, start: int, end: int, exclude: str 
 			frappe.throw(_("This time was just booked. Please choose another time."), SlotTaken)
 
 
-def _requested_slot(doctor, date, time: str, service=None, exclude_appointment=None):
-	slots, duration = compute_free_slots(doctor, date, service, exclude_appointment)
+def _requested_slot(doctor, date, time: str, service=None, exclude_appointment=None, duration=None):
+	slots, duration = compute_free_slots(doctor, date, service, exclude_appointment, duration)
 	wanted = fmt(to_minutes(time))
 	if wanted not in {s["time"] for s in slots}:
 		frappe.throw(_("This time is no longer available. Please choose another time."), SlotTaken)
@@ -171,7 +191,12 @@ def _requested_slot(doctor, date, time: str, service=None, exclude_appointment=N
 # ---------------------------------------------------------------------------
 
 
-def lock_and_book(customer: str, doctor: str, service: str, date, time: str, booked_by: str):
+def lock_and_book(
+	customer: str, doctor: str, service: str, date, time: str, booked_by: str, *,
+	booking_item: str | None = None, booking_reason: str | None = None, channel: str | None = None,
+):
+	"""Book one slot. With a Booking Item (Care Navigator) the item decides service and length and
+	the appointment records its category, channel and path."""
 	settings = get_settings()
 	if not cint(settings.enable_booking):
 		frappe.throw(_("Online booking is currently closed. Please call the clinic."), BookingNotAllowed)
@@ -180,9 +205,18 @@ def lock_and_book(customer: str, doctor: str, service: str, date, time: str, boo
 	if not service:
 		frappe.throw(_("Please choose a service."), BookingNotAllowed)
 
+	channel = channel if channel in CHANNELS else "Portal"
+	item = None
+	if booking_item:
+		from clinic_portal import navigator
+
+		item = navigator.resolve_item(booking_item, service=service, doctor=doctor, channel=channel)
+		service = item["service"]
+	reason = _valid_reason(booking_reason)
+
 	date = getdate(date)
 	_lock_doctor(doctor)
-	slot, duration = _requested_slot(doctor, date, time, service)
+	slot, duration = _requested_slot(doctor, date, time, service, duration=item and item["duration"])
 
 	patient = frappe.db.get_value("Customer", customer, ["customer_name", "cell_phone"], as_dict=True)
 	svc = frappe.db.get_value("Services", service, ["service", "service_group"], as_dict=True)
@@ -205,12 +239,27 @@ def lock_and_book(customer: str, doctor: str, service: str, date, time: str, boo
 			"lead_source": settings.default_lead_source,
 			"company": settings.company or frappe.defaults.get_global_default("company"),
 			"notes": "حجز عبر البوابة الإلكترونية",
+			"booking_channel": channel,
+			"booking_path": "Guided" if reason else "Direct",
+			"website_service": item and item["category"],
+			"booking_reason": reason,
 		}
 	)
 	doc.flags.portal_booking = True
 	doc.insert(ignore_permissions=True)
 	doc.add_comment("Info", _("Booked online via the patient portal by {0}").format(booked_by))
 	return doc
+
+
+CHANNELS = ("Website", "Portal")
+
+
+def _valid_reason(reason: str | None) -> str | None:
+	if not reason:
+		return None
+	if not frappe.db.get_value("Booking Reason", reason, "enabled"):
+		frappe.throw(_("This option is no longer available. Please start again."), BookingNotAllowed)
+	return reason
 
 
 def change_block_reason(appt) -> str | None:
@@ -244,7 +293,7 @@ def cancel(appointment: str, by_user: str):
 	notify_appointment(appointment, extra_dates=[doc.appointment_date])
 
 
-def reschedule(appointment: str, date, time: str, by_user: str):
+def reschedule(appointment: str, date, time: str, by_user: str, booking_item: str | None = None):
 	doc = frappe.get_doc(APPOINTMENT, appointment)
 	assert_patient_can_change(doc)
 	old_date, old_time = doc.appointment_date, doc.appointment_time
@@ -253,7 +302,16 @@ def reschedule(appointment: str, date, time: str, by_user: str):
 	_lock_doctor(doc.physician)
 	doc.reload()
 	assert_patient_can_change(doc)
-	slot, duration = _requested_slot(doc.physician, date, time, doc.service, exclude_appointment=doc.name)
+	# Keep the booked length for Care Navigator bookings (a Booking Item may be longer than one slot);
+	# other appointments get the doctor's slot length, as before.
+	length = None
+	if booking_item:
+		from clinic_portal import navigator
+
+		length = navigator.resolve_item(booking_item, service=doc.service, doctor=doc.physician)["duration"]
+	elif doc.get("website_service"):
+		length = cint(doc.duration) or None
+	slot, duration = _requested_slot(doc.physician, date, time, doc.service, exclude_appointment=doc.name, duration=length)
 
 	# clinic's ClientAppointmentCT.save() on existing docs only db_sets a subset of fields
 	# (and skips appointment_datetime), so write the fields directly, as clinic itself does.

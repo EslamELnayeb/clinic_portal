@@ -52,7 +52,20 @@ doctype_js = {"Doctor": "public/js/doctor.js"}
 
 doc_events = {
 	# "Online booking on/off" is shown on the website pages (served from the page cache).
-	"Clinic Portal Settings": {"on_update": "clinic_portal.cms.clear_cache"},
+	"Clinic Portal Settings": {
+		"on_update": ["clinic_portal.cms.clear_cache", "clinic_portal.navigator.on_coverage_change"],
+	},
+	# Care Navigator: categories / booking items / reasons are cached (navigator.py, catalog.py).
+	"Website Service": {
+		"on_update": "clinic_portal.navigator.on_coverage_change",
+		"on_trash": "clinic_portal.navigator.on_coverage_change",
+	},
+	"Booking Reason": {
+		"on_update": "clinic_portal.navigator.clear_cache",
+		"on_trash": "clinic_portal.navigator.clear_cache",
+	},
+	"Services": {"on_update": "clinic_portal.catalog.schedule_refresh"},
+	"Doctor": {"on_update": "clinic_portal.catalog.schedule_refresh"},
 	"Client Appointment CT": {
 		"after_insert": "clinic_portal.realtime.on_appointment_change",
 		"on_update": "clinic_portal.realtime.on_appointment_change",

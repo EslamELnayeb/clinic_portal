@@ -207,6 +207,16 @@ def _services_and_doctors(tr, url, flag, visible):
 	                                      "short_description_ar", "short_description_en", "full_description_ar",
 	                                      "full_description_en", "booking_group", "booking_search"])
 	links = _children("Website Service Link", [r.name for r in svc_rows], "service")
+	# Care Navigator: categories with bookable Booking Items link to their default item (item=…);
+	# q/group stay in the link as the fallback for the patient portal.
+	channel = "web" if flag == "show_on_website" else "mobile"
+	try:
+		from clinic_portal import navigator
+
+		bookable = {c["name"]: c for c in navigator.categories(channel)}
+	except Exception:
+		frappe.log_error(title="Clinic Website: booking categories unavailable")
+		bookable = {}
 	derma = sorted((s for s in cat["services"].values() if s.get("group") == DERMA_GROUP), key=lambda s: -s["visits"])
 	services, by_name = [], {}
 	for r in svc_rows:
@@ -214,12 +224,17 @@ def _services_and_doctors(tr, url, flag, visible):
 		examples, count = linked, len(linked)
 		if not linked and r.booking_group == "derma":
 			examples, count = [plain(s["label"]) for s in derma[:8]], len(derma)
+		cat_items = bookable.get(r.name, {}).get("items", [])
+		default = next((i for i in cat_items if i["is_default"]), cat_items[0] if cat_items else None)
 		item = {
 			"id": r.slug, "slug": r.slug, "title": tr(r, "title"), "category": r.category, "icon": r.icon or "tooth",
 			"image": url(r.image) or None, "short_description": tr(r, "short_description"),
 			"full_description": tr(r, "full_description"),
-			"booking_url": url(_book_url(q=plain(r.booking_search), group=r.booking_group)),
+			"booking_url": url(_book_url(item=default and default["id"], ch="web" if default and channel == "web" else None,
+			                             q=plain(r.booking_search), group=r.booking_group)),
 			"examples": examples, "examples_count": count, "doctor_ids": [],
+			"booking_items": [{"id": i["id"], "label": tr(i, "label"), "is_default": bool(i["id"] == default["id"]),
+			                   "providers": i["providers"], "doctor_ids": []} for i in cat_items],
 		}
 		services.append(item)
 		by_name[r.name] = item
@@ -231,6 +246,10 @@ def _services_and_doctors(tr, url, flag, visible):
 		                                     "short_description_ar", "short_description_en",
 		                                     "full_description_ar", "full_description_en"])
 		doc_services = _children("Website Doctor Service", [r.name for r in doc_rows], "website_service")
+		slug_of_doctor = {r.doctor: r.slug for r in doc_rows if r.doctor and r.doctor in cat["providers"]}
+		for s in services:
+			for i in s["booking_items"]:  # website doctors who can be booked for this item
+				i["doctor_ids"] = [slug_of_doctor[d] for d in i.pop("providers") if d in slug_of_doctor]
 		for r in doc_rows:
 			name = tr(r, "full_name")
 			bookable = bool(r.doctor and r.doctor in cat["providers"])
@@ -246,6 +265,9 @@ def _services_and_doctors(tr, url, flag, visible):
 			for s in doc_services.get(r.name, []):
 				if s in by_name:
 					by_name[s]["doctor_ids"].append(r.slug)
+	for s in services:
+		for i in s["booking_items"]:
+			i.pop("providers", None)  # internal Doctor IDs; website doctors are in doctor_ids
 	if not visible["doctors"]:
 		doctors = []  # only used to fill the services' doctor lists
 		for s in services:

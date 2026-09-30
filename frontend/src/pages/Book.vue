@@ -80,22 +80,43 @@
           </button>
         </div>
 
-        <template v-if="!query && !preferred && popular.length">
-          <h3 class="mb-2 mt-5 text-sm font-bold text-muted">{{ t('popular') }}</h3>
-          <div class="flex flex-wrap gap-2">
-            <button v-for="s in popular" :key="s.name" class="chip-choice" @click="chooseService(s)">{{ s.label }}</button>
+        <!-- Care Navigator: service categories (Booking Items set up by the clinic) -->
+        <template v-if="!query && !preferred && groupCategories.length">
+          <h3 class="mb-2 mt-5 text-sm font-bold text-muted">{{ t('categories') }}</h3>
+          <div v-if="!openCategory" class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('categories')">
+            <ChoiceCard v-for="c in groupCategories" :key="c.name" :title="catTitle(c)"
+              :subtitle="c.items.length > 1 ? t('visit_types', c.items.length) : ''"
+              :selected="booking.item?.category === c.name" @click="chooseCategory(c)" />
           </div>
-          <h3 class="mb-2 mt-6 text-sm font-bold text-muted">{{ t('all_services') }}</h3>
+          <div v-else>
+            <button class="chip-btn" @click="closeCategory"><Icon name="chevron-left" :size="16" />{{ t('all_categories') }}</button>
+            <h3 ref="visitHead" tabindex="-1" class="mt-4 text-lg font-bold outline-none">{{ catTitle(openCategory) }} · {{ t('choose_visit_type') }}</h3>
+            <div class="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('choose_visit_type')">
+              <ChoiceCard v-for="i in openCategory.items" :key="i.id" :title="itemLabel(i)"
+                :subtitle="i.duration ? t('minutes', i.duration) : ''" :selected="booking.item?.id === i.id"
+                @click="chooseItem(openCategory, i)" />
+            </div>
+          </div>
         </template>
-        <div v-else class="mt-5"></div>
-        <div v-if="visibleServices.length" class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('choose_service')">
-          <ChoiceCard v-for="s in shownServices" :key="s.name" :title="s.label" :selected="booking.service?.name === s.name"
-            @click="chooseService(s)" />
-        </div>
-        <UiButton v-if="shownServices.length < visibleServices.length" variant="secondary" block class="mt-3" @click="showAll = true">
-          {{ t('show_all', visibleServices.length) }}
-        </UiButton>
-        <StateBlock v-else icon="search" :title="t('no_results', query)" />
+
+        <template v-if="!openCategory">
+          <template v-if="!query && !preferred && popular.length">
+            <h3 class="mb-2 mt-5 text-sm font-bold text-muted">{{ t('popular') }}</h3>
+            <div class="flex flex-wrap gap-2">
+              <button v-for="s in popular" :key="s.name" class="chip-choice" @click="chooseService(s)">{{ s.label }}</button>
+            </div>
+            <h3 class="mb-2 mt-6 text-sm font-bold text-muted">{{ t('all_services') }}</h3>
+          </template>
+          <div v-else class="mt-5"></div>
+          <div v-if="visibleServices.length" class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('choose_service')">
+            <ChoiceCard v-for="s in shownServices" :key="s.name" :title="s.label" :selected="booking.service?.name === s.name"
+              @click="chooseService(s)" />
+          </div>
+          <StateBlock v-else icon="search" :title="t('no_results', query)" />
+          <UiButton v-if="shownServices.length < visibleServices.length" variant="secondary" block class="mt-3" @click="showAll = true">
+            {{ t('show_all', visibleServices.length) }}
+          </UiButton>
+        </template>
       </div>
 
       <!-- 1 · Provider -->
@@ -204,7 +225,7 @@
 </template>
 
 <script setup>
-import { computed, defineComponent, h, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { call } from '@/api'
 import { connected, onRealtime } from '@/socket'
@@ -240,7 +261,7 @@ const SummaryRow = defineComponent({
 const stepLabels = computed(() => [t('step_service'), t('step_provider'), `${t('step_date')} ${lang.value === 'ar' ? 'و' : '& '}${t('step_time')}`, t('step_confirm')])
 
 // --- catalog (one request) ---------------------------------------------------------
-const catalog = ref({ groups: [], providers: {} })
+const catalog = ref({ groups: [], providers: {}, categories: [] })
 const catalogLoading = ref(true)
 const catalogError = ref(null)
 const bookingEnabled = ref(true)
@@ -269,9 +290,10 @@ const route = useRoute()
 const router = useRouter()
 const preferDoctor = ref(null)
 const preferred = computed(() => (preferDoctor.value && catalog.value.providers[preferDoctor.value]) || null)
+// Care Navigator: /portal/book?item=<Booking Item>[&ch=web][&doctor=] (q/group/doctor: legacy, one release).
 function applyDeepLink() {
-  const { q, group, doctor } = route.query
-  if (!q && !group && !doctor) return
+  const { q, group, doctor, item, ch } = route.query
+  if (!q && !group && !doctor && !item) return
   router.replace({ name: 'book' }) // apply once; a reload keeps the wizard's own saved progress
   if (booking.reschedule) return
   booking.reset()
@@ -279,7 +301,50 @@ function applyDeepLink() {
   const gi = catalog.value.groups.findIndex((g) => g.group === groupName)
   if (gi >= 0) groupIndex.value = gi
   if (doctor && catalog.value.providers[doctor]) preferDoctor.value = String(doctor)
-  if (q) query.value = String(q).slice(0, 60)
+  const found = item && findItem(String(item))
+  const flag = ch === 'web' ? 'web' : 'mobile'
+  if (found && found.category[flag] && found.item[flag]) {
+    chooseItem(found.category, found.item, ch === 'web' ? 'Website' : 'Portal')
+    return
+  }
+  if (q) query.value = String(q).slice(0, 60) // no (longer a) Booking Item: fall back to the search
+}
+
+// --- categories (Website Service → Booking Items) --------------------------------------
+const pick = (o, base) => (lang.value === 'en' && o[`${base}_en`]) || o[`${base}_ar`]
+const catTitle = (c) => pick(c, 'title')
+const itemLabel = (i) => pick(i, 'label')
+const groupCategories = computed(() => {
+  const group = catalog.value.groups[groupIndex.value]?.group
+  return (catalog.value.categories || [])
+    .filter((c) => c.mobile && (!c.group || c.group === group || catalog.value.groups.length < 2))
+    .map((c) => ({ ...c, items: c.items.filter((i) => i.mobile) }))
+    .filter((c) => c.items.length)
+})
+function findItem(id) {
+  for (const category of catalog.value.categories || []) {
+    const item = category.items.find((i) => i.id === id)
+    if (item) return { category, item }
+  }
+  return null
+}
+const openCategory = ref(null)
+const visitHead = ref(null)
+watch(groupIndex, () => (openCategory.value = null))
+function chooseCategory(c) {
+  if (c.items.length === 1) return chooseItem(c, c.items[0])
+  openCategory.value = c
+  nextTick(() => visitHead.value?.focus()) // move focus to the new question
+}
+function closeCategory() { openCategory.value = null }
+function chooseItem(c, i, channel = 'Portal') {
+  const providers = i.providers.map((d) => catalog.value.providers[d]).filter(Boolean)
+  const label = c.items.length > 1 ? `${catTitle(c)} · ${itemLabel(i)}` : catTitle(c)
+  booking.setService({ name: i.service, label }, providers, { item: { id: i.id, category: c.name, label }, channel })
+  const mine = preferred.value && providers.find((p) => p.doctor === preferred.value.doctor)
+  if (mine && booking.provider?.doctor !== mine.doctor) booking.setProvider(mine)
+  openCategory.value = null
+  query.value = ''
 }
 const visibleServices = computed(() => {
   const q = norm(query.value.trim())
@@ -304,6 +369,10 @@ function chooseService(s) {
   query.value = ''
 }
 const serviceProviders = computed(() => {
+  if (booking.item) {
+    const found = findItem(booking.item.id)
+    return (found?.item.providers || []).map((d) => catalog.value.providers[d]).filter(Boolean)
+  }
   const s = allServices.value.find((x) => x.name === booking.service?.name)
   return (s?.providers || []).map((d) => catalog.value.providers[d]).filter(Boolean)
 })
@@ -323,7 +392,7 @@ async function loadDates(append = false) {
   const from = append ? addDaysISO(dates.cursor, 14) : todayISO()
   try {
     const res = await call('public.get_available_dates', {
-      doctor: booking.provider.doctor, service: booking.service.name, from_date: from, days: 14,
+      doctor: booking.provider.doctor, service: booking.service.name, from_date: from, days: 14, ...itemParams(),
     })
     const counts = Object.fromEntries(res.dates.map((d) => [d.date, d.count]))
     const days = []
@@ -355,7 +424,7 @@ async function loadSlots() {
   slots.loading = true
   slots.error = null
   try {
-    slots.data = await call('public.get_slots', { doctor: booking.provider.doctor, service: booking.service.name, date: booking.date })
+    slots.data = await call('public.get_slots', { doctor: booking.provider.doctor, service: booking.service.name, date: booking.date, ...itemParams() })
     announce.value = t('slots_count', slots.data.slots.length)
     if (booking.time && !slots.data.slots.some((s) => s.time === booking.time)) {
       booking.setTime(null)
@@ -367,6 +436,9 @@ async function loadSlots() {
     slots.loading = false
   }
 }
+// Booking Item (Care Navigator): the server checks it and uses its length. Not for reschedules
+// (the server keeps the booked length).
+const itemParams = () => (booking.item && !booking.reschedule ? { booking_item: booking.item.id, channel: booking.channel } : {})
 const slotParts = computed(() => {
   const list = slots.data?.slots || []
   return [
@@ -414,6 +486,7 @@ async function submit() {
     } else {
       res = await call('patient.book', {
         customer: customer.value, doctor: booking.provider.doctor, service: booking.service.name, date: booking.date, time: booking.time,
+        ...itemParams(), channel: booking.channel, booking_reason: booking.reason || undefined,
       }, { post: true })
     }
     const pName = providerName(booking.provider)

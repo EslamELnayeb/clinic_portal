@@ -16,7 +16,15 @@ def get_context(context):
 	raw = context.raw  # tojson needs the unescaped text
 	services = raw["services"] if raw["visible"]["services"] else []
 	context.book_data = {
-		"services": {s["slug"]: {"title": s["title"], "url": s["booking_url"], "doctors": s["doctor_ids"]} for s in services},
+		"services": {
+			s["slug"]: {
+				"title": s["title"], "url": s["booking_url"], "doctors": s["doctor_ids"],
+				# Care Navigator Booking Items (empty until the clinic sets them up → legacy search link)
+				"items": [{"id": i["id"], "label": i["label"], "default": i["is_default"], "doctors": i["doctor_ids"]}
+				          for i in s.get("booking_items", [])],
+			}
+			for s in services
+		},
 		"doctors": {d["slug"]: d["booking_url"] for d in raw["doctors"] if d["bookable"]},
 	}
 	return context

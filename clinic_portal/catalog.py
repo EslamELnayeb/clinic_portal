@@ -4,8 +4,13 @@ Default (no setup needed): learned from the last LOOKBACK_DAYS of Client Appoint
 offers a service it delivered at least MIN_VISITS times — limited to enabled Doctor records that
 have a Physician Schedule.
 
-Portal Doctor Profile overrides per provider: `is_bookable = 0` hides it; a services table
-replaces the learned list; display names, title, photo and provider type come from the profile.
+Portal Doctor Profile overrides per provider: `is_bookable = 0` hides it; its coverage (Service
+Categories Covered → their Booking Items, plus Specific Clinic Services) replaces the learned list,
+depending on Clinic Portal Settings → Doctor Coverage Source (see navigator.py); display names,
+title, photo and provider type come from the profile.
+
+Duplicate clinic services: the canonical record chosen in Clinic Portal Settings stands for its
+duplicates (remaining same-name variants: the busiest wins). `duplicates` maps each one.
 
 Building it scans a year of appointments (~7 s on this database), so patients never wait for it:
 the last build is kept in redis AND in Clinic Portal Settings (survives `bench clear-cache`), an
@@ -19,7 +24,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, get_datetime, now_datetime, nowdate
 
-CACHE_KEY = "clinic_portal:catalog:v3"
+CACHE_KEY = "clinic_portal:catalog:v4"
 STALE_SECONDS = 60 * 60
 SETTINGS = "Clinic Portal Settings"
 LOOKBACK_DAYS = 365
@@ -47,6 +52,9 @@ def refresh() -> dict:
 	from clinic_portal import cms
 
 	cms.clear_cache()
+	from clinic_portal import navigator
+
+	navigator.clear_cache()
 	return data
 
 
@@ -61,6 +69,12 @@ def get_catalog() -> dict:
 	if (now_datetime() - get_datetime(entry["built_on"])).total_seconds() > STALE_SECONDS:
 		_enqueue_refresh()  # serve the stale copy now, fresh one on the next request
 	return entry["data"]
+
+
+def schedule_refresh(*args, **kwargs):
+	"""Coverage inputs changed (categories, settings, services, doctors): rebuild in the background
+	and keep serving the current copy meanwhile."""
+	_enqueue_refresh()
 
 
 def _enqueue_refresh():
@@ -98,7 +112,8 @@ def _norm_label(label: str) -> str:
 
 def _merge_duplicate_services(services: dict, providers: dict):
 	"""The Services master has spelling variants of the same service ("مراجعه ." / "مراجعة").
-	Show one entry per normalized name and group: the most booked record wins, providers merge."""
+	Show one entry per normalized name and group: the most booked record wins, providers merge.
+	(Variants listed in Clinic Portal Settings were already folded into their canonical record.)"""
 	by_key: dict[tuple, list] = {}
 	for s in services.values():
 		by_key.setdefault((s["group"], _norm_label(s["label"])), []).append(s)
@@ -126,7 +141,7 @@ def _build() -> dict:
 	)
 	by_name = {d.name: d for d in doctors}
 	if not by_name:
-		return {"providers": {}, "services": {}}
+		return {"providers": {}, "services": {}, "duplicates": {}}
 
 	profiles = {p.doctor: p for p in (frappe.get_doc("Portal Doctor Profile", n) for n in frappe.get_all("Portal Doctor Profile", pluck="name"))}
 
@@ -142,9 +157,28 @@ def _build() -> dict:
 	for row in learned:
 		offered.setdefault(row.physician, {})[row.service] = cint(row.visits)
 
-	for doctor, profile in profiles.items():
-		if profile.services and doctor in by_name:
-			offered[doctor] = {r.service: offered.get(doctor, {}).get(r.service, 0) for r in profile.services}
+	from clinic_portal import navigator
+
+	source = navigator.coverage_source()
+	if source != navigator.HISTORY:
+		category_services = _category_services()
+		curated_doctors = set()
+		for doctor, profile in profiles.items():
+			curated = {r.service for r in profile.services}
+			for row in profile.get("website_services") or []:
+				curated |= category_services.get(row.website_service, set())
+			if curated and doctor in by_name:
+				curated_doctors.add(doctor)
+				offered[doctor] = {s: offered.get(doctor, {}).get(s, 0) for s in curated}
+		if source == navigator.CURATED:
+			offered = {d: per for d, per in offered.items() if d in curated_doctors}
+
+	# Chosen canonical records stand for their duplicates.
+	duplicates = navigator.duplicate_map()
+	for doctor, per in offered.items():
+		for dup, canonical in duplicates.items():
+			if dup in per:
+				per[canonical] = per.get(canonical, 0) + per.pop(dup)
 
 	service_names = {s for per in offered.values() for s in per}
 	services_meta = {
@@ -198,4 +232,21 @@ def _build() -> dict:
 	for entry in services.values():
 		# doctors before rooms/devices, then busiest first
 		entry["providers"].sort(key=lambda p: (providers[p]["kind"] != DOCTOR, -providers[p]["visits"]))
-	return {"providers": providers, "services": services}
+	return {"providers": providers, "services": services, "duplicates": duplicates}
+
+
+def _category_services() -> dict[str, set]:
+	"""{Website Service: {clinic services of its enabled Booking Items}} for enabled categories."""
+	enabled = set(frappe.get_all("Website Service", filters={"enabled": 1}, pluck="name"))
+	out: dict[str, set] = {}
+	for parent, service in frappe.get_all(
+		"Website Service Booking Item", filters={"parenttype": "Website Service", "enabled": 1},
+		fields=["parent", "service"], as_list=True,
+	):
+		if parent in enabled:
+			out.setdefault(parent, set()).add(service)
+	return out
+
+
+def canonical_service(service: str | None) -> str | None:
+	return get_catalog().get("duplicates", {}).get(service, service) if service else service
