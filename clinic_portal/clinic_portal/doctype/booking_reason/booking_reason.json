@@ -1,0 +1,380 @@
+{
+ "actions": [],
+ "creation": "2026-09-30 12:00:00.000000",
+ "modified": "2026-09-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Booking Reason",
+ "module": "Clinic Portal",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 0,
+ "issingle": 0,
+ "editable_grid": 0,
+ "field_order": [
+  "draft_notice",
+  "main_section",
+  "label_ar",
+  "label_en",
+  "intent_type",
+  "main_col",
+  "parent_booking_reason",
+  "is_group",
+  "icon",
+  "action",
+  "question_section",
+  "question_ar",
+  "helper_ar",
+  "question_col",
+  "question_en",
+  "helper_en",
+  "search_section",
+  "synonyms_ar",
+  "search_col",
+  "synonyms_en",
+  "targets_section",
+  "targets",
+  "notice_section",
+  "urgent_notice_ar",
+  "notice_col",
+  "urgent_notice_en",
+  "eligibility_section",
+  "min_age",
+  "max_age",
+  "eligibility_col",
+  "gender",
+  "publish_section",
+  "enabled",
+  "sort_order",
+  "publish_col",
+  "show_on_website",
+  "show_on_mobile",
+  "review_section",
+  "review_status",
+  "review_col",
+  "approved_by",
+  "approved_on",
+  "tree_section",
+  "lft",
+  "rgt",
+  "old_parent"
+ ],
+ "fields": [
+  {
+   "fieldname": "draft_notice",
+   "fieldtype": "HTML",
+   "options": "<div class=\"alert alert-warning small\">Patient-facing wording. A node can only be enabled after clinical sign-off (Review Status = Approved). The flow is navigation only: no diagnosis or medical advice.</div>"
+  },
+  {
+   "fieldname": "main_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "label_ar",
+   "fieldtype": "Data",
+   "label": "Label (Arabic)",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "label_en",
+   "fieldtype": "Data",
+   "label": "Label (English)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "intent_type",
+   "fieldtype": "Select",
+   "label": "Intent",
+   "options": "\nProblem\nCheckup\nFollow-up\nTest\nConsultation\nSpecific service\nNot sure",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "main_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "parent_booking_reason",
+   "fieldtype": "Link",
+   "label": "Parent Reason",
+   "options": "Booking Reason",
+   "ignore_user_permissions": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Has Sub-options (question node)",
+   "default": "0"
+  },
+  {
+   "fieldname": "icon",
+   "fieldtype": "Select",
+   "label": "Icon",
+   "options": "\ntooth\ncheck\nsurgery\nroot\northo\nimplant\ncrown\nsparkle\nveneer\nkids\nleaf\naward\nshield\ncal\nmobile\nlock\nbolt\nclock\nphone\npin\nuser\nheart\nstar"
+  },
+  {
+   "fieldname": "action",
+   "fieldtype": "Select",
+   "label": "When Chosen",
+   "reqd": 1,
+   "default": "Show categories",
+   "options": "Show children\nShow categories\nFollow-up flow\nContact clinic\nNot offered",
+   "description": "Show children: ask the question below. Show categories: suggest the target services. Contact clinic / Not offered: show the configured text."
+  },
+  {
+   "fieldname": "question_section",
+   "fieldtype": "Section Break",
+   "label": "Question & Help Text",
+   "depends_on": "eval:doc.is_group || doc.action=='Show children'"
+  },
+  {
+   "fieldname": "question_ar",
+   "fieldtype": "Data",
+   "label": "Question (Arabic)"
+  },
+  {
+   "fieldname": "helper_ar",
+   "fieldtype": "Small Text",
+   "label": "Helper Text (Arabic)"
+  },
+  {
+   "fieldname": "question_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "question_en",
+   "fieldtype": "Data",
+   "label": "Question (English)"
+  },
+  {
+   "fieldname": "helper_en",
+   "fieldtype": "Small Text",
+   "label": "Helper Text (English)"
+  },
+  {
+   "fieldname": "search_section",
+   "fieldtype": "Section Break",
+   "label": "Search Words",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "synonyms_ar",
+   "fieldtype": "Small Text",
+   "label": "Synonyms (Arabic)",
+   "description": "Other words patients use, separated by commas or new lines."
+  },
+  {
+   "fieldname": "search_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "synonyms_en",
+   "fieldtype": "Small Text",
+   "label": "Synonyms (English)"
+  },
+  {
+   "fieldname": "targets_section",
+   "fieldtype": "Section Break",
+   "label": "Suggested Services",
+   "depends_on": "eval:doc.action=='Show categories'"
+  },
+  {
+   "fieldname": "targets",
+   "fieldtype": "Table",
+   "label": "Targets",
+   "options": "Booking Reason Target"
+  },
+  {
+   "fieldname": "notice_section",
+   "fieldtype": "Section Break",
+   "label": "Urgent Notice (optional override)",
+   "collapsible": 1,
+   "description": "Static text only. Leave empty to use the global notice from Clinic Portal Settings."
+  },
+  {
+   "fieldname": "urgent_notice_ar",
+   "fieldtype": "Small Text",
+   "label": "Urgent Notice (Arabic)"
+  },
+  {
+   "fieldname": "notice_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "urgent_notice_en",
+   "fieldtype": "Small Text",
+   "label": "Urgent Notice (English)"
+  },
+  {
+   "fieldname": "eligibility_section",
+   "fieldtype": "Section Break",
+   "label": "Who can book",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "min_age",
+   "fieldtype": "Int",
+   "label": "Minimum Age (years)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "max_age",
+   "fieldtype": "Int",
+   "label": "Maximum Age (years)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "eligibility_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Gender",
+   "options": "Any\nMale\nFemale",
+   "default": "Any"
+  },
+  {
+   "fieldname": "publish_section",
+   "fieldtype": "Section Break",
+   "label": "Publishing"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sort_order",
+   "fieldtype": "Int",
+   "label": "Sort Order"
+  },
+  {
+   "fieldname": "publish_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "show_on_website",
+   "fieldtype": "Check",
+   "label": "Show on Website",
+   "default": "1"
+  },
+  {
+   "fieldname": "show_on_mobile",
+   "fieldtype": "Check",
+   "label": "Show on Mobile App",
+   "default": "1"
+  },
+  {
+   "fieldname": "review_section",
+   "fieldtype": "Section Break",
+   "label": "Clinical Sign-off"
+  },
+  {
+   "fieldname": "review_status",
+   "fieldtype": "Select",
+   "label": "Review Status",
+   "options": "Draft\nApproved",
+   "default": "Draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "review_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tree_section",
+   "fieldtype": "Section Break",
+   "hidden": 1
+  },
+  {
+   "fieldname": "lft",
+   "fieldtype": "Int",
+   "label": "lft",
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rgt",
+   "fieldtype": "Int",
+   "label": "rgt",
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "old_parent",
+   "fieldtype": "Link",
+   "label": "Old Parent",
+   "options": "Booking Reason",
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "report_hide": 1,
+   "ignore_user_permissions": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "Online Booking Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0
+  }
+ ],
+ "links": [],
+ "sort_field": "sort_order",
+ "sort_order": "ASC",
+ "states": [],
+ "row_format": "Dynamic",
+ "is_tree": 1,
+ "nsm_parent_field": "parent_booking_reason",
+ "autoname": "BR-.####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "label_ar",
+ "show_title_field_in_link": 1,
+ "search_fields": "label_en,intent_type",
+ "track_changes": 1
+}

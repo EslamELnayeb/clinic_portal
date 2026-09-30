@@ -19,6 +19,17 @@
   "registration_section",
   "enable_registration",
   "default_country",
+  "guided_section",
+  "guided_booking_enabled",
+  "doctor_service_source",
+  "unsure_fallback_service",
+  "guided_col",
+  "emergency_text_ar",
+  "emergency_text_en",
+  "not_offered_text_ar",
+  "not_offered_text_en",
+  "duplicates_section",
+  "duplicate_services",
   "website_section",
   "clinic_name_ar",
   "clinic_name_en",
@@ -123,6 +134,71 @@
    "default": "Saudi Arabia"
   },
   {
+   "fieldname": "guided_section",
+   "fieldtype": "Section Break",
+   "label": "Guided Booking (Care Navigator)"
+  },
+  {
+   "fieldname": "guided_booking_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Guided Booking",
+   "default": "0",
+   "description": "Shows the \"How can we help?\" step. Off: patients use today's service → doctor → time flow."
+  },
+  {
+   "fieldname": "doctor_service_source",
+   "fieldtype": "Select",
+   "label": "Doctor Coverage Source",
+   "options": "Curated then History\nCurated\nHistory",
+   "default": "Curated then History",
+   "description": "Curated: only the categories/services set on each Portal Doctor Profile. History: learned from the last year of appointments. Curated then History: curated where filled in, history otherwise."
+  },
+  {
+   "fieldname": "unsure_fallback_service",
+   "fieldtype": "Link",
+   "label": "\"Not Sure\" Category",
+   "options": "Website Service",
+   "description": "Where \"I'm not sure\" leads (e.g. a general consultation)."
+  },
+  {
+   "fieldname": "guided_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "emergency_text_ar",
+   "fieldtype": "Small Text",
+   "label": "Urgent Notice (Arabic)",
+   "description": "Static text telling patients with urgent symptoms to call the clinic or emergency services. Never computed."
+  },
+  {
+   "fieldname": "emergency_text_en",
+   "fieldtype": "Small Text",
+   "label": "Urgent Notice (English)"
+  },
+  {
+   "fieldname": "not_offered_text_ar",
+   "fieldtype": "Small Text",
+   "label": "\"Not Offered Here\" Text (Arabic)"
+  },
+  {
+   "fieldname": "not_offered_text_en",
+   "fieldtype": "Small Text",
+   "label": "\"Not Offered Here\" Text (English)"
+  },
+  {
+   "fieldname": "duplicates_section",
+   "fieldtype": "Section Break",
+   "label": "Duplicate Clinic Services",
+   "collapsible": 1,
+   "description": "Services that are the same thing under different spellings. Online booking shows only the canonical record; nothing is merged or changed in the clinic's data."
+  },
+  {
+   "fieldname": "duplicate_services",
+   "fieldtype": "Table",
+   "label": "Duplicates",
+   "options": "Portal Service Duplicate"
+  },
+  {
    "fieldname": "website_section",
    "fieldtype": "Section Break",
    "label": "Website (moved)",
@@ -213,7 +289,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-09-29 13:00:00.000000",
+ "modified": "2026-09-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Clinic Portal",
  "name": "Clinic Portal Settings",
@@ -228,6 +304,18 @@
    "write": 1,
    "create": 1,
    "delete": 1
+  },
+  {
+   "role": "Online Booking Manager",
+   "read": 1,
+   "write": 1,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0
   }
  ],
  "sort_field": "creation",

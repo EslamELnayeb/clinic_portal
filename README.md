@@ -171,3 +171,23 @@ Until then each doctor card shows a branded monogram (no broken images). No rest
 Website CTAs deep-link into the live booking flow: `/portal/book?q=<search>&group=dental|derma&doctor=<Doctor>`.
 The hero 3D (WebGL) falls back to an SVG tooth without a GPU, on slow devices, or with reduced motion (static frame).
 Force it for testing with `/?gl=force`.
+
+## Care Navigator (guided booking), v0.6
+
+Phase 0 (data readiness) is in place; nothing patient-facing has changed yet.
+
+- **Desk → Online Booking** (role *Online Booking Manager*): Booking Reasons (tree), Service
+  Categories (Website Service → *Booking Items*), Doctor Coverage (Portal Doctor Profile →
+  *Service Categories Covered*; also the *Online Booking Coverage* button on the Doctor form),
+  Clinic Portal Settings (guided booking switch, coverage source, urgent / not-offered texts,
+  duplicate clinic services) and the **Online Booking Coverage** report.
+- Booking Reasons are navigation only (no diagnosis). A reason can only be enabled after clinical
+  sign-off (Review Status = Approved); the starter tree is seeded as Draft and disabled.
+- Doctor coverage source defaults to *Curated then History*: a doctor with empty coverage tables
+  keeps the services learned from appointment history (`navigator.py`).
+- `Client Appointment CT` gets read-only fields *Booking Channel*, *Booking Path*, *Service
+  Category* and *Booking Reason*. Booking Reason is permlevel 1: System Manager, Healthcare
+  Administrator, Doctor, Physician, طبيب and موظف استقبال can read it; خدمات عملاء cannot. It must
+  never be put in WhatsApp/SMS/email templates or analytics.
+- Deploy: `clinic_portal.patches.v0_6.care_navigator_setup` (idempotent), run like the earlier
+  patches (reload-doc style; see the note on `bench migrate` above).

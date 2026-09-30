@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "creation": "2026-09-30 12:00:00.000000",
+ "modified": "2026-09-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Website Service Booking Item",
+ "module": "Clinic Website",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 1,
+ "issingle": 0,
+ "editable_grid": 1,
+ "field_order": [
+  "service",
+  "service_name",
+  "label_ar",
+  "label_en",
+  "visit_kind",
+  "is_default",
+  "duration_minutes",
+  "patients_col",
+  "new_patients",
+  "returning_patients",
+  "requires_prior_visit_days",
+  "eligibility_section",
+  "min_age",
+  "max_age",
+  "eligibility_col",
+  "gender",
+  "publish_section",
+  "enabled",
+  "sort_order",
+  "publish_col",
+  "show_on_website",
+  "show_on_mobile"
+ ],
+ "fields": [
+  {
+   "fieldname": "service",
+   "fieldtype": "Link",
+   "label": "Clinic Service",
+   "options": "Services",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "service_name",
+   "fieldtype": "Data",
+   "label": "Service Name",
+   "fetch_from": "service.service",
+   "read_only": 1
+  },
+  {
+   "fieldname": "label_ar",
+   "fieldtype": "Data",
+   "label": "Label (Arabic)",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Shown to patients. Defaults to the service name."
+  },
+  {
+   "fieldname": "label_en",
+   "fieldtype": "Data",
+   "label": "Label (English)"
+  },
+  {
+   "fieldname": "visit_kind",
+   "fieldtype": "Select",
+   "label": "Visit Kind",
+   "options": "Consultation\nFollow-up\nProcedure\nTest\nPackage",
+   "default": "Consultation",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "label": "Default for this Category",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "duration_minutes",
+   "fieldtype": "Int",
+   "label": "Duration (minutes)",
+   "non_negative": 1,
+   "description": "Optional. Leave empty to use the doctor's slot length."
+  },
+  {
+   "fieldname": "patients_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "new_patients",
+   "fieldtype": "Check",
+   "label": "New Patients",
+   "default": "1"
+  },
+  {
+   "fieldname": "returning_patients",
+   "fieldtype": "Check",
+   "label": "Returning Patients",
+   "default": "1"
+  },
+  {
+   "fieldname": "requires_prior_visit_days",
+   "fieldtype": "Int",
+   "label": "Requires a Visit Within (days)",
+   "non_negative": 1,
+   "description": "Optional. Only patients who visited within this many days can book it (e.g. follow-ups)."
+  },
+  {
+   "fieldname": "eligibility_section",
+   "fieldtype": "Section Break",
+   "label": "Who can book",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "min_age",
+   "fieldtype": "Int",
+   "label": "Minimum Age (years)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "max_age",
+   "fieldtype": "Int",
+   "label": "Maximum Age (years)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "eligibility_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Gender",
+   "options": "Any\nMale\nFemale",
+   "default": "Any"
+  },
+  {
+   "fieldname": "publish_section",
+   "fieldtype": "Section Break",
+   "label": "Publishing"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "sort_order",
+   "fieldtype": "Int",
+   "label": "Sort Order"
+  },
+  {
+   "fieldname": "publish_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "show_on_website",
+   "fieldtype": "Check",
+   "label": "Show on Website",
+   "default": "1"
+  },
+  {
+   "fieldname": "show_on_mobile",
+   "fieldtype": "Check",
+   "label": "Show on Mobile App",
+   "default": "1"
+  }
+ ],
+ "permissions": [],
+ "links": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "row_format": "Dynamic"
+}

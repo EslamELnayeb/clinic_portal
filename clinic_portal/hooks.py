@@ -41,6 +41,9 @@ home_page = "home"
 # Portal patients sign in only via the portal (ID + mobile + password), never via /login.
 on_login = "clinic_portal.registration.block_standard_login"
 
+# Doctor form (clinic app): an "Online Booking Coverage" button that opens the Portal Doctor Profile.
+doctype_js = {"Doctor": "public/js/doctor.js"}
+
 # Document Events
 # ---------------
 # Only fires for normal inserts/saves. The clinic app changes status/time with

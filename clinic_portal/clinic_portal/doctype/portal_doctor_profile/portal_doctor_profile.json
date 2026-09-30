@@ -22,6 +22,7 @@
   "bio_ar",
   "bio_en",
   "services_section",
+  "website_services",
   "services"
  ],
  "fields": [
@@ -129,18 +130,26 @@
   {
    "fieldname": "services_section",
    "fieldtype": "Section Break",
-   "label": "Services Offered Online"
+   "label": "Online Booking Coverage",
+   "description": "Which service categories this doctor covers. While both tables are empty the doctor keeps today's behaviour: the services learned from appointment history."
+  },
+  {
+   "fieldname": "website_services",
+   "fieldtype": "Table MultiSelect",
+   "label": "Service Categories Covered",
+   "options": "Portal Doctor Website Service"
   },
   {
    "fieldname": "services",
    "fieldtype": "Table",
-   "label": "Services",
-   "options": "Portal Doctor Service"
+   "label": "Specific Clinic Services",
+   "options": "Portal Doctor Service",
+   "description": "Optional exceptions: exact clinic services. When filled, this list replaces the learned services."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-09-28 12:00:00.000000",
+ "modified": "2026-09-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Clinic Portal",
  "name": "Portal Doctor Profile",
@@ -165,6 +174,18 @@
    "write": 1,
    "create": 1,
    "delete": 1
+  },
+  {
+   "role": "Online Booking Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 0,
+   "share": 0
   }
  ],
  "sort_field": "creation",

@@ -12,6 +12,9 @@ class PortalDoctorProfile(Document):
 			if row.service in seen:
 				frappe.throw(_("Row {0}: service {1} is listed twice").format(row.idx, row.service_name or row.service))
 			seen.add(row.service)
+		categories = [row.website_service for row in self.website_services]
+		if len(categories) != len(set(categories)):
+			frappe.throw(_("A service category is listed twice"))
 
 		if self.is_bookable:
 			doctor = frappe.db.get_value(

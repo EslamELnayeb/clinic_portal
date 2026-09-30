@@ -43,6 +43,14 @@ def after_install():
 	setup_cms.seed_doctors(names)
 	setup_cms.seed_before_after(names)
 
+	# Care Navigator (0.6): role, desk, appointment fields, draft reason tree (same steps as the patch).
+	from clinic_portal.patches.v0_6 import care_navigator_setup as nav
+
+	nav.setup_role_and_desk()
+	nav.setup_appointment_fields()
+	nav.seed_starter_tree()
+	nav.seed_settings()
+
 
 def before_uninstall():
 	"""Disable the portal-only users and drop the role. Customers and appointments
@@ -54,8 +62,16 @@ def before_uninstall():
 	frappe.db.delete("Has Role", {"role": PATIENT_ROLE})
 	if frappe.db.exists("Role", PATIENT_ROLE):
 		frappe.delete_doc("Role", PATIENT_ROLE, ignore_permissions=True, force=True)
+	# Care Navigator: the appointment custom fields, workspace and report go with the module; the
+	# permission rules added for them do not.
+	from clinic_portal.patches.v0_6 import care_navigator_setup as nav
+
+	frappe.db.delete("Custom DocPerm", {"role": nav.MANAGER})
+	meta = frappe.get_meta(nav.APPOINTMENT)
+	if not any(df.permlevel == 1 and df.fieldname != "booking_reason" for df in meta.fields):
+		frappe.db.delete("Custom DocPerm", {"parent": nav.APPOINTMENT, "permlevel": 1, "role": ("in", nav.REASON_READERS)})
 	# CMS roles: the CMS DocTypes and workspace are removed with the app's modules.
-	for role in CONTENT_ROLES:
+	for role in (*CONTENT_ROLES, nav.MANAGER):
 		frappe.db.delete("Has Role", {"role": role})
 		if frappe.db.exists("Role", role):
 			frappe.delete_doc("Role", role, ignore_permissions=True, force=True)

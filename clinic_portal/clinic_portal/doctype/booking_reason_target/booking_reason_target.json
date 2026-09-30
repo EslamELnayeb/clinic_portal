@@ -1,0 +1,78 @@
+{
+ "actions": [],
+ "creation": "2026-09-30 12:00:00.000000",
+ "modified": "2026-09-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Booking Reason Target",
+ "module": "Clinic Portal",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 1,
+ "issingle": 0,
+ "editable_grid": 1,
+ "field_order": [
+  "website_service",
+  "rank",
+  "is_recommended",
+  "booking_item",
+  "note_col",
+  "note_ar",
+  "note_en"
+ ],
+ "fields": [
+  {
+   "fieldname": "website_service",
+   "fieldtype": "Link",
+   "label": "Service Category",
+   "options": "Website Service",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "rank",
+   "fieldtype": "Int",
+   "label": "Rank",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "1 = shown first"
+  },
+  {
+   "fieldname": "is_recommended",
+   "fieldtype": "Check",
+   "label": "Recommended",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "booking_item",
+   "fieldtype": "Data",
+   "label": "Booking Item (row ID)",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Optional: a specific Booking Item of this category. Leave empty to use the category's default item."
+  },
+  {
+   "fieldname": "note_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "note_ar",
+   "fieldtype": "Small Text",
+   "label": "Note (Arabic)"
+  },
+  {
+   "fieldname": "note_en",
+   "fieldtype": "Small Text",
+   "label": "Note (English)"
+  }
+ ],
+ "permissions": [],
+ "links": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "row_format": "Dynamic"
+}

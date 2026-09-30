@@ -1,0 +1,71 @@
+{
+ "actions": [],
+ "creation": "2026-09-30 12:00:00.000000",
+ "modified": "2026-09-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "name": "Portal Service Duplicate",
+ "module": "Clinic Portal",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 1,
+ "issingle": 0,
+ "editable_grid": 1,
+ "field_order": [
+  "duplicate_service",
+  "duplicate_label",
+  "canonical_service",
+  "canonical_label",
+  "reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "duplicate_service",
+   "fieldtype": "Link",
+   "label": "Duplicate Service",
+   "options": "Services",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "duplicate_label",
+   "fieldtype": "Data",
+   "label": "Duplicate Name",
+   "fetch_from": "duplicate_service.service",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "canonical_service",
+   "fieldtype": "Link",
+   "label": "Show As (canonical)",
+   "options": "Services",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "canonical_label",
+   "fieldtype": "Data",
+   "label": "Canonical Name",
+   "fetch_from": "canonical_service.service",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Why this record"
+  }
+ ],
+ "permissions": [],
+ "links": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "row_format": "Dynamic"
+}
