@@ -57,7 +57,7 @@
         <div class="have-acc">
           <span class="si"><svg><use href="#i-user"/></svg></span>
           <span><b>{{ t("لديك موعد؟") }}</b><span>{{ t("تابعه أو عدّله أو ألغه من بوابة المرضى.") }}</span></span>
-          <a class="more-link" href="/portal/appointments">{{ t("مواعيدي") }}<svg><use href="#i-arrow"/></svg></a>
+          <a class="more-link" href="{{ portal('/appointments') }}">{{ t("مواعيدي") }}<svg><use href="#i-arrow"/></svg></a>
         </div>
       </aside>
     </div>
@@ -77,7 +77,7 @@
         <h3>{{ t("بوابة المرضى على جوالك") }}</h3>
         <p>{{ t("ثبّت البوابة كتطبيق على جوالك للوصول السريع لمواعيدك — بدون متجر تطبيقات.") }}</p>
       </div>
-      <a class="pbtn light lg" href="/portal">{{ t("افتح بوابة المرضى") }}<span class="ico"><svg><use href="#i-mobile"/></svg></span></a>
+      <a class="pbtn light lg" href="{{ portal() }}">{{ t("افتح بوابة المرضى") }}<span class="ico"><svg><use href="#i-mobile"/></svg></span></a>
     </div>
   </div>
 </section>

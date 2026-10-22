@@ -76,14 +76,17 @@ def ar_count(n: int, one: str, two: str, few: str, many: str) -> str:
 
 def build_context(context, active: str, *, title: str | None = None, description: str | None = None,
                   description_en: str | None = None, scripts: tuple[str, ...] = (), noindex: bool = False,
-                  page: str | None = None):
+                  page: str | None = None, lang: str | None = None):
 	"""`page`: the CMS page switch this route depends on (hidden page → 404).
-	Language: Arabic at /…, English at /en/… (website_i18n); `t()` translates the templates' Arabic text."""
-	lang = request_lang()
+	Language: Arabic at /…, English at /en/… (website_i18n); `t()` translates the templates' Arabic text.
+	`lang` overrides the URL language (error pages follow the language Frappe used for the message)."""
+	lang = lang or request_lang()
 	frappe.local.lang = lang  # Frappe 13 has no before_request hook (see website_i18n.set_request_language)
 	t = translator(lang)
 	context.lang, context.dir, context.t = lang, ("ltr" if lang == "en" else "rtl"), t
 	context.u = lambda path: localized_path(path, lang)
+	# The portal picks its language from ?lang= (English pages open it in English).
+	context.portal = lambda path="": f"/portal{path}" + ("?lang=en" if lang == "en" else "")
 	context.lp = "/en" if lang == "en" else ""
 	context.home_url = "/en" if lang == "en" else "/"
 	raw = cms.get_content("web", lang)
@@ -95,6 +98,9 @@ def build_context(context, active: str, *, title: str | None = None, description
 	context.maintenance = not site["enabled"] and active != "staff"
 
 	clinic_name = site["name"]
+	# Absolute links (canonical, hreflang, og:image) use the public website address, not the ERP host_name.
+	base_url = site.get("url") or ""
+	context.abs_url = lambda path: path if not path or not path.startswith("/") else f"{base_url}{path}"
 	context.active = active
 	context.nav = [dict(n, label=t(n["label"]), route=localized_path(n["route"], lang))
 	               for n in NAV if not n["page"] or data["pages"].get(n["page"])]
@@ -127,12 +133,31 @@ def build_context(context, active: str, *, title: str | None = None, description
 	context.hours = contact["working_hours"] or ""
 	context.social = data["social"]
 	context.booking_enabled = cint(frappe.get_cached_doc("Clinic Portal Settings").enable_booking)
+	# Booking buttons: with online booking off they become WhatsApp / call buttons instead of a dead end.
+	context.book_href, context.book_icon, contact_label, contact_short = localized_path("/book", lang), "i-cal", None, None
+	if not context.booking_enabled:
+		if context.whatsapp:
+			context.book_href, context.book_icon = f"https://wa.me/{context.whatsapp}", "i-wa"
+			contact_label, contact_short = t("تواصل عبر واتساب"), t("واتساب")
+		elif context.phone:
+			context.book_href, context.book_icon = f"tel:{context.phone}", "i-phone"
+			contact_label, contact_short = t("اتصل بنا"), t("اتصل")
+	context.book_external = context.book_href.startswith("https://")
+	context.bl = lambda label: contact_label or t(label)
+	context.book_short = contact_short or ("Book" if lang == "en" else "احجز")
 
 	context.pages = data["pages"]  # links to a hidden page are not rendered
 	context.visible = data["visible"]
 	context.home = home
 	hero = home.get("hero") or {}
 	context.hero_link = localized_path(hero.get("button_link") or "/book", lang)
+	if contact_label:
+		context.hero_link = context.book_href
+		for s in data["services"]:
+			s["booking_url"] = context.book_href
+		for d in data["doctors"]:
+			if not d.get("whatsapp_only"):
+				d["booking_url"] = context.book_href
 	context.services = data["services"] if data["visible"]["services"] else []
 	# Service groups: groups and ungrouped services are listed; a group's services show inside it.
 	context.top_services = [s for s in context.services if not s.get("group_ids")]
@@ -163,8 +188,7 @@ def build_context(context, active: str, *, title: str | None = None, description
 	context.page_scripts = () if context.maintenance else scripts
 	context.year = frappe.utils.nowdate()[:4]
 	context.no_breadcrumbs = 1
-	# Public pages are identical for every visitor, so Frappe's page cache serves them (skips context +
-	# template work, ~300 ms → a few ms). cms.clear_cache() drops it on every content/settings change.
-	# The employee portal shows the signed-in user, so it is never cached.
-	context.no_cache = 1 if active == "staff" else 0
+	# Frappe 13 keys its page cache by route + browser language, not by URL language, so /about and
+	# /en/about would serve each other's copy: never page-cache (the CMS data itself stays cached).
+	context.no_cache = 1
 	return context

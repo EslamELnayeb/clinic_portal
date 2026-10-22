@@ -41,9 +41,10 @@
         <p>{{ text }}</p>
       </div>
       <div class="cta-actions">
-        <a class="pbtn light" href="{{ lp }}/book">{{ t("احجز موعدك") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
-        {% if whatsapp %}<a class="pbtn glass" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ t("واتساب") }}<span class="ico"><svg><use href="#i-wa"/></svg></span></a>
-        {% elif phone %}<a class="pbtn glass" href="tel:{{ phone }}">{{ t("اتصل بنا") }}<span class="ico"><svg><use href="#i-phone"/></svg></span></a>{% endif %}
+        <a class="pbtn light" href="{{ book_href }}"{% if book_external %} target="_blank" rel="noopener"{% endif %}>{{ bl("احجز موعدك") }}<span class="ico"><svg><use href="#{{ 'i-arrow' if booking_enabled else book_icon }}"/></svg></span></a>
+        {# booking off: the first button is already WhatsApp (or call), so the second offers the phone #}
+        {% if whatsapp and booking_enabled %}<a class="pbtn glass" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ t("واتساب") }}<span class="ico"><svg><use href="#i-wa"/></svg></span></a>
+        {% elif phone and book_icon != 'i-phone' %}<a class="pbtn glass" href="tel:{{ phone }}">{{ t("اتصل بنا") }}<span class="ico"><svg><use href="#i-phone"/></svg></span></a>{% endif %}
       </div>
     </div>
   </div>
@@ -70,7 +71,7 @@
     <p class="doc-wa-note">{{ t("لا توجد مواعيد متاحة حالياً — للحجز تواصل عبر واتساب") }}</p>
     {% if d.whatsapp_url %}<a class="doc-book doc-wa" href="{{ d.whatsapp_url }}" target="_blank" rel="noopener" aria-label="{{ t("واتساب") }} {{ d.whatsapp_number }}"><svg><use href="#i-wa"/></svg><span class="wa-lbl">{{ t("واتساب") }}:</span><span dir="ltr">{{ d.whatsapp_number }}</span></a>{% endif %}
     {% else %}
-    <a class="doc-book" href="{{ d.booking_url }}">{{ t("احجز مع الطبيب") }}<svg><use href="#i-arrow"/></svg></a>
+    <a class="doc-book" href="{{ d.booking_url }}"{% if not booking_enabled and book_external %} target="_blank" rel="noopener"{% endif %}>{{ bl("احجز مع الطبيب") }}<svg><use href="#i-arrow"/></svg></a>
     {% endif %}
   </div>
 </article>
@@ -80,6 +81,6 @@
 <div class="empty rv">
   <span class="si"><svg><use href="#i-info"/></svg></span>
   <div><b>{{ title }}</b>{% if text %}<p>{{ text }}</p>{% endif %}</div>
-  <a class="more-link" href="{{ lp }}/book">{{ t("احجز موعدك") }}<svg><use href="#i-arrow"/></svg></a>
+  <a class="more-link" href="{{ book_href }}"{% if book_external %} target="_blank" rel="noopener"{% endif %}>{{ bl("احجز موعدك") }}<svg><use href="#i-arrow"/></svg></a>
 </div>
 {% endmacro %}

@@ -37,6 +37,7 @@ MANAGER, EDITOR = "Clinic Content Manager", "Clinic Content Editor"
 PLATFORMS = ("web", "mobile")
 LANGS = ("ar", "en")
 CACHE_PREFIX = "clinic_portal:cms:v1"
+INVISIBLE = re.compile("[​⁠﻿]")  # zero-width space, word joiner, BOM (not RLM/LRM marks)
 CACHE_TTL = 10 * 60  # also bounds how stale "bookable doctor" links can get (booking catalog is hourly)
 
 SECTIONS = ("hero", "about", "vision", "mission", "values", "highlights", "services", "doctors",
@@ -93,6 +94,8 @@ def _build(platform: str, lang: str, absolute: bool) -> dict:
 		"logo": url(settings.logo) or None,
 		"favicon": url(settings.favicon) or None,
 		"colors": {"primary": settings.primary_color or None, "secondary": settings.secondary_color or None},
+		# Public address of the website (canonical / hreflang / sitemap); the ERP host_name is a fallback.
+		"url": (settings.get("website_url") or get_url()).strip().rstrip("/"),
 	}
 	flag = "show_on_website" if platform == "web" else "show_on_mobile"
 	visible = {s: False for s in SECTIONS}
@@ -120,8 +123,9 @@ def _build(platform: str, lang: str, absolute: bool) -> dict:
 
 def plain(value) -> str:
 	"""Frappe stores text fields HTML-sanitized (`&` → `&amp;`). The API returns plain text; the website
-	escapes it again when rendering (website.py)."""
-	return html.unescape(value or "").strip()
+	escapes it again when rendering (website.py). Invisible characters pasted with the text (word joiner,
+	zero-width space, BOM) are dropped: they break search and matching."""
+	return INVISIBLE.sub("", html.unescape(value or "")).strip()
 
 
 def _translator(lang):
@@ -409,7 +413,9 @@ def _shrink(doc, file_url):
 		fmt = (image.format or "").upper()
 		if fmt not in ("JPEG", "PNG", "WEBP"):
 			return None
-		image.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
+		# Pillow < 9.1 (Frappe 13) has no Image.Resampling
+		lanczos = getattr(Image, "Resampling", Image).LANCZOS
+		image.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE), lanczos)
 		if fmt == "JPEG" and image.mode in ("RGBA", "P"):
 			image = image.convert("RGB")
 		out = io.BytesIO()

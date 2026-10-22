@@ -61,7 +61,10 @@ def login(usr: str | None = None, pwd: str | None = None):
 		return _refuse("missing", 400)
 	if _over_limit("ip", _client_ip(), IP_LIMIT) or _over_limit("user", usr[:140], USER_LIMIT):
 		return _refuse("rate", 429)
-	if frappe.get_system_settings("disable_user_pass_login"):
+	# Frappe 13 has no "disable_user_pass_login" setting (password login is always on there)
+	if frappe.get_meta("System Settings").has_field("disable_user_pass_login") and frappe.get_system_settings(
+		"disable_user_pass_login"
+	):
 		return _refuse("password_login_disabled", 403)
 
 	manager = frappe.local.login_manager
@@ -86,7 +89,8 @@ def login(usr: str | None = None, pwd: str | None = None):
 	if manager.force_user_to_reset_password():
 		# Same behaviour as /login: Frappe issues a one-time reset link, no session yet.
 		doc = frappe.get_doc("User", user)
-		return {"redirect": doc._reset_password(send_email=False, password_expired=True), "reset": True}
+		reset = getattr(doc, "_reset_password", None) or doc.reset_password  # Frappe 13: reset_password
+		return {"redirect": reset(send_email=False, password_expired=True), "reset": True}
 
 	if should_run_2fa(user):
 		# The OTP step lives in Frappe's own /login page; never skip it.

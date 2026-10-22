@@ -6,18 +6,19 @@
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}" />
   {% if noindex %}<meta name="robots" content="noindex, nofollow" /><meta name="referrer" content="same-origin" />{% endif %}
-  <link rel="canonical" href="{{ frappe.utils.get_url(canonical) }}" />
-  <link rel="alternate" hreflang="ar" href="{{ frappe.utils.get_url(alt.ar) }}" />
-  <link rel="alternate" hreflang="en" href="{{ frappe.utils.get_url(alt.en) }}" />
-  <link rel="alternate" hreflang="x-default" href="{{ frappe.utils.get_url(alt.ar) }}" />
+  <link rel="canonical" href="{{ abs_url(canonical) }}" />
+  <link rel="alternate" hreflang="ar" href="{{ abs_url(alt.ar) }}" />
+  <link rel="alternate" hreflang="en" href="{{ abs_url(alt.en) }}" />
+  <link rel="alternate" hreflang="x-default" href="{{ abs_url(alt.ar) }}" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="color-scheme" content="light dark" />
   <script src="/assets/clinic_portal/website/theme.js?v={{ css_version }}"></script>
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="{{ abs_url(canonical) }}" />
   <meta property="og:title" content="{{ title }}" />
   <meta property="og:description" content="{{ description }}" />
   <meta property="og:locale" content="{{ 'en_US' if lang == 'en' else 'ar_SA' }}" />
-  {% if logo %}<meta property="og:image" content="{{ logo }}" />{% endif %}
+  {% if logo %}<meta property="og:image" content="{{ abs_url(logo) }}" />{% endif %}
   <link rel="icon" href="{{ favicon or '/assets/clinic_portal/website/img/favicon.png' }}" />
   <link rel="apple-touch-icon" href="/assets/clinic_portal/website/img/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,9 +73,9 @@
       <div class="hdr-end">
         <button class="hbtn sq theme-btn" type="button" data-theme-toggle aria-label="{{ t("تبديل الوضع الداكن") }}" aria-pressed="false" title="{{ t("الوضع الداكن / الفاتح") }}"><svg class="i-moon"><use href="#i-moon"/></svg><svg class="i-sun"><use href="#i-sun"/></svg></button>
         <a class="hbtn lang-lnk" href="{{ alt.en if lang == 'ar' else alt.ar }}" hreflang="{{ 'en' if lang == 'ar' else 'ar' }}" lang="{{ 'en' if lang == 'ar' else 'ar' }}" data-lang-switch title="{{ 'English' if lang == 'ar' else 'العربية' }}"><svg class="flag" aria-hidden="true"><use href="#{{ 'f-gb' if lang == 'ar' else 'f-sa' }}"/></svg><span>{{ 'English' if lang == 'ar' else 'العربية' }}</span></a>
-        <a class="hbtn portal-lnk" href="/portal" title="{{ t("بوابة المرضى") }}"><svg><use href="#i-user"/></svg><span>{{ t("بوابة المرضى") }}</span></a>
+        <a class="hbtn portal-lnk" href="{{ portal() }}" title="{{ t("بوابة المرضى") }}"><svg><use href="#i-user"/></svg><span>{{ t("بوابة المرضى") }}</span></a>
         <a class="hbtn staff-lnk{% if active == 'staff' %} act{% endif %}" href="{{ lp }}/staff"{% if active == 'staff' %} aria-current="page"{% endif %}><svg><use href="#i-briefcase"/></svg><span>{{ t("بوابة الموظفين") }}</span></a>
-        <a class="hcta" href="{{ lp }}/book"><svg><use href="#i-cal"/></svg><span class="full">{{ "Book now" if lang == "en" else t("احجز موعدك") }}</span><span class="short">{{ "Book" if lang == "en" else "احجز" }}</span></a>
+        <a class="hcta" href="{{ book_href }}"{% if book_external %} target="_blank" rel="noopener"{% endif %}><svg><use href="#{{ book_icon }}"/></svg><span class="full">{{ ("Book now" if lang == "en" else t("احجز موعدك")) if booking_enabled else bl("احجز موعدك") }}</span><span class="short">{{ book_short }}</span></a>
         <button class="hbtn sq menu-btn" id="menuBtn" type="button" aria-label="{{ t("فتح القائمة") }}" aria-expanded="false" aria-controls="sheet"><svg class="i-open"><use href="#i-menu"/></svg><svg class="i-x"><use href="#i-close"/></svg></button>
       </div>
     </div>
@@ -87,9 +88,9 @@
           <a href="{{ n.route }}"{% if n.key == active %} class="act" aria-current="page"{% endif %}><span class="si"><svg><use href="#{{ n.icon }}"/></svg></span>{{ n.label }}</a>
           {% endfor %}
         </nav>
-        <a class="pbtn solid sheet-cta" href="{{ lp }}/book">{{ t("احجز موعدك") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
+        <a class="pbtn solid sheet-cta" href="{{ book_href }}"{% if book_external %} target="_blank" rel="noopener"{% endif %}>{{ bl("احجز موعدك") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
         <div class="sheet-portals">
-          <a href="/portal"><span class="si"><svg><use href="#i-user"/></svg></span><span><b>{{ t("بوابة المرضى") }}</b><small>{{ t("مواعيدي وحسابي") }}</small></span></a>
+          <a href="{{ portal() }}"><span class="si"><svg><use href="#i-user"/></svg></span><span><b>{{ t("بوابة المرضى") }}</b><small>{{ t("مواعيدي وحسابي") }}</small></span></a>
           <a href="{{ lp }}/staff"{% if active == 'staff' %} class="act" aria-current="page"{% endif %}><span class="si lil"><svg><use href="#i-briefcase"/></svg></span><span><b>{{ t("بوابة الموظفين") }}</b><small>{{ t("دخول نظام المجمع") }}</small></span></a>
         </div>
         <div class="sheet-foot">
@@ -117,7 +118,7 @@
         <div class="empty maint">
           <span class="si"><svg><use href="#i-info"/></svg></span>
           <div><b>{{ t("الموقع قيد التحديث") }}</b><p>{{ t("نعمل على تحديث الموقع. للحجز والاستفسار تواصل معنا مباشرة") }}{% if phone %} {{ t("على") }} <a href="tel:{{ phone }}" dir="ltr">{{ phone_display }}</a>{% endif %}.</p></div>
-          <a class="more-link" href="/portal">{{ t("بوابة المرضى") }}<svg><use href="#i-arrow"/></svg></a>
+          <a class="more-link" href="{{ portal() }}">{{ t("بوابة المرضى") }}<svg><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </section>
@@ -148,8 +149,8 @@
         <nav aria-label="{{ t("البوابات") }}">
           <h2>{{ t("البوابات") }}</h2>
           <ul>
-            <li><a href="/portal">{{ t("بوابة المرضى") }}</a></li>
-            <li><a href="/portal/appointments">{{ t("مواعيدي") }}</a></li>
+            <li><a href="{{ portal() }}">{{ t("بوابة المرضى") }}</a></li>
+            <li><a href="{{ portal('/appointments') }}">{{ t("مواعيدي") }}</a></li>
             <li><a href="{{ lp }}/staff">{{ t("بوابة الموظفين") }}</a></li>
           </ul>
         </nav>

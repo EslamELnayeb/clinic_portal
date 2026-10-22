@@ -38,7 +38,7 @@
                 <span class="gs-body"><b>{{ m.title }}</b>
                   {% if mdocs %}<span class="gs-docs">{% for d in mdocs %}<a href="{{ lp ~ '/doctors#dr-' ~ d.slug if pages.doctors else d.booking_url }}">{{ d.name }}</a>{% endfor %}</span>{% endif %}
                 </span>
-                <a class="gs-book" href="{{ m.booking_url }}" aria-label="{{ t("احجز") }} — {{ m.title }}">{{ t("احجز") }}<svg><use href="#i-arrow"/></svg></a>
+                <a class="gs-book" href="{{ m.booking_url }}"{% if not booking_enabled and book_external %} target="_blank" rel="noopener"{% endif %} aria-label="{{ book_short if not booking_enabled else t("احجز") }} — {{ m.title }}">{{ book_short if not booking_enabled else t("احجز") }}<svg><use href="#i-arrow"/></svg></a>
               </li>
               {% endfor %}
             </ul>
@@ -63,7 +63,7 @@
             {% if lang == 'ar' %}<ul class="chips">{% for e in s.examples %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
           </div>
           {% endif %}
-          <a class="pbtn solid" href="{{ s.booking_url }}">{{ t("احجز هذه الخدمة") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
+          <a class="pbtn solid" href="{{ s.booking_url }}"{% if not booking_enabled and book_external %} target="_blank" rel="noopener"{% endif %}>{{ bl("احجز هذه الخدمة") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
         </div>
         {% endfor %}
       </div>

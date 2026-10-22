@@ -14,13 +14,22 @@ def get_context(context):
 			"site_name": frappe.local.site,
 			"socketio_port": frappe.conf.socketio_port,
 			"csrf_token": frappe.sessions.get_csrf_token(),
-			"lang": frappe.local.lang or "ar",
+			"lang": _portal_lang(),
 			# No patient names in the HTML shell: it is the one thing a browser might keep.
 			"session": {k: v for k, v in session_info().items() if k != "patients"},
 			"clinic": _clinic_contact(),
 		}
 	)
 	return context
+
+
+def _portal_lang():
+	"""?lang=en|ar (links from the English / Arabic website), else the browser language. Frappe 13 reports
+	the browser's tag as-is ("en-US", "ar-SA"), so only its first two letters count."""
+	requested = (frappe.form_dict.get("lang") or "").lower()
+	if requested in ("ar", "en"):
+		return requested
+	return "en" if (frappe.local.lang or "").lower().startswith("en") else "ar"
 
 
 def _clinic_contact():

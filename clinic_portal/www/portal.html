@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="h-full">
+<!-- lang / dir filled by Jinja (www/portal.py) so English visitors get no right-to-left flash. -->
+<html lang="{{ boot.lang if boot else 'ar' }}" dir="{{ 'ltr' if boot and boot.lang == 'en' else 'rtl' }}" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -19,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
     <title>بوابة المرضى — مجمع توكير الطبي</title>
-    <script type="module" crossorigin src="/assets/clinic_portal/frontend/assets/index-snJshZBP.js"></script>
+    <script type="module" crossorigin src="/assets/clinic_portal/frontend/assets/index-B_Opiz_n.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/clinic_portal/frontend/assets/index-rbc1dlNW.css">
   </head>
   <body class="h-full">

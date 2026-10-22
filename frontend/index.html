@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="h-full">
+<!-- lang / dir filled by Jinja (www/portal.py) so English visitors get no right-to-left flash. -->
+<html lang="{{ boot.lang if boot else 'ar' }}" dir="{{ 'ltr' if boot and boot.lang == 'en' else 'rtl' }}" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

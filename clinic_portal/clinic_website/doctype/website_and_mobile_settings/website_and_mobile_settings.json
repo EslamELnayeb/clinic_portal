@@ -19,6 +19,7 @@
   "names_section",
   "clinic_name_ar",
   "clinic_name_en",
+  "website_url",
   "images_section",
   "logo",
   "favicon",
@@ -70,6 +71,14 @@
    "fieldname": "clinic_name_en",
    "fieldtype": "Data",
    "label": "Clinic Name (English)"
+  },
+  {
+   "fieldname": "website_url",
+   "fieldtype": "Data",
+   "options": "URL",
+   "label": "Website URL",
+   "default": "https://2care.sa",
+   "description": "Public address of the website, e.g. https://2care.sa. Used for canonical / language links, the sitemap and link previews (the ERP keeps its own address)."
   },
   {
    "fieldname": "images_section",

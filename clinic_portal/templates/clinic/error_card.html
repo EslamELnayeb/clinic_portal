@@ -1,0 +1,39 @@
+{#- Shared body of the 404 / 403 / 500 / message pages. Context (error_pages.build + the www page):
+    error_code, error_icon, heading, lead; message pages also get Frappe's message (trusted HTML from
+    frappe.respond_as_web_page / render_403), primary_action, primary_label, indicator_color. -#}
+{%- set pa = primary_action -%}
+{%- if pa == "/login" -%}{# staff sign in through the employee portal; guests reaching /app land here #}
+  {%- set pa = lp ~ "/staff" -%}{%- set pl = t("تسجيل الدخول") -%}
+{%- else -%}{%- set pl = primary_label -%}{%- endif -%}
+<section class="errp">
+  <div class="wrap">
+    <div class="errp-card{% if indicator_color == 'green' or success %} ok{% endif %}">
+      <div class="mesh soft" aria-hidden="true"><i></i><i></i><i></i></div>
+      {% if error_code %}<p class="errp-code" aria-hidden="true">{{ error_code }}</p>
+      {% else %}<span class="errp-ico" aria-hidden="true"><svg><use href="#{{ error_icon or 'i-info' }}"/></svg></span>{% endif %}
+      <h1>{{ heading }}</h1>
+      {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+      {% if message %}<div class="msg-body">{{ message }}</div>{% endif %}
+      <div class="errp-actions">
+        {% if pa and pa != "/" %}<a class="pbtn solid" href="{{ pa }}">{{ pl or t("متابعة") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>{% endif %}
+        <a class="pbtn{% if not (pa and pa != '/') %} solid{% endif %}" href="{{ home_url }}">{{ t("العودة إلى الرئيسية") }}<span class="ico"><svg><use href="#i-home"/></svg></span></a>
+        {% if error_code == 500 %}<a class="pbtn" href="" onclick="location.reload();return false">{{ t("إعادة المحاولة") }}<span class="ico"><svg><use href="#i-back"/></svg></span></a>{% endif %}
+      </div>
+      {% if phone or whatsapp %}
+      <p class="errp-help">{{ t("تحتاج إلى المساعدة؟") }}
+        {% if whatsapp %}<a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ t("واتساب") }}</a>{% endif %}
+        {% if phone %}{% if whatsapp %} · {% endif %}<a href="tel:{{ phone }}" dir="ltr">{{ phone_display or phone }}</a>{% endif %}
+      </p>
+      {% endif %}
+      {% if error_code %}<p class="errp-meta">{{ t("رمز الخطأ") }}: <span dir="ltr">{{ error_code }}</span></p>{% endif %}
+    </div>
+  </div>
+</section>
+<script>
+  // Same as Frappe's message page: after signing in, the desk reopens the page the visitor asked for.
+  try {
+    if (location.hash || location.pathname.indexOf("/app") === 0) {
+      localStorage.setItem("session_last_route", location.pathname + location.hash + location.search);
+    }
+  } catch (e) {}
+</script>

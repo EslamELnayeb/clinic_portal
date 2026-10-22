@@ -74,6 +74,7 @@ const messages = {
     complete_profile: 'أكمل البيانات الناقصة', app_section: 'التطبيق',
 
     // doctor
+    doctor_day: 'مواعيد اليوم',
     today: 'اليوم', prev_day: 'اليوم السابق', next_day: 'اليوم التالي', no_appointments_day: 'لا توجد مواعيد في هذا اليوم',
     set_status: 'تحديث الحالة', appointments_count: '{0} موعد', now: 'الآن',
 
@@ -179,6 +180,7 @@ const messages = {
     keep: 'Keep appointment', cancel_done: 'Appointment cancelled', call_to_change: 'Contact the clinic to change it',
     my_profile: 'My profile', personal_info: 'Personal information', account: 'Account', locked_hint: 'Contact reception to change these details',
     complete_profile: 'Complete missing details', app_section: 'App',
+    doctor_day: "Today's appointments",
     today: 'Today', prev_day: 'Previous day', next_day: 'Next day', no_appointments_day: 'No appointments on this day',
     set_status: 'Update status', appointments_count: '{0} appointments', now: 'Now',
     install_title: 'Install the portal app', install_text: 'Faster access to your appointments from your home screen — no app store needed.',
@@ -231,7 +233,25 @@ const stored = (() => {
     return null
   }
 })()
-export const lang = ref(stored || (getBoot()?.lang === 'en' ? 'en' : 'ar'))
+// ?lang= (a link from the English / Arabic website) wins over the saved choice and becomes the saved choice.
+const requested = (() => {
+  try {
+    const v = new URLSearchParams(window.location.search).get('lang')
+    return v === 'en' || v === 'ar' ? v : null
+  } catch {
+    return null
+  }
+})()
+if (requested) {
+  try {
+    localStorage.setItem('cp_lang', requested)
+  } catch {
+    /* private mode */
+  }
+}
+// boot.lang is already 'ar' / 'en' (www/portal.py); startsWith also covers a raw "en-US" from older shells.
+const bootLang = String(getBoot()?.lang || '').toLowerCase().startsWith('en') ? 'en' : 'ar'
+export const lang = ref(requested || stored || bootLang)
 
 export function applyLang() {
   document.documentElement.lang = lang.value

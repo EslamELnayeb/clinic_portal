@@ -1,0 +1,30 @@
+<!doctype html>
+{#- Bare layout for error pages when the full website layout cannot be built (see error_pages.py).
+    Needs no database: only lang, dir, t, title, clinic_name, home_url, alt and css_version. -#}
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{ title }}</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="color-scheme" content="light dark" />
+  <script src="/assets/clinic_portal/website/theme.js?v={{ css_version }}"></script>
+  <link rel="icon" href="/assets/clinic_portal/website/img/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/clinic_portal/website/site.css?v={{ css_version }}" />
+</head>
+<body class="bare-page">
+  {% include "clinic_portal/templates/clinic/icons.html" %}
+  <header class="bare-hdr">
+    <div class="wrap">
+      <a class="bare-brand" href="{{ home_url }}">{{ clinic_name }}</a>
+      <a class="hbtn lang-lnk" href="{{ alt.en if lang == 'ar' else alt.ar }}" hreflang="{{ 'en' if lang == 'ar' else 'ar' }}" lang="{{ 'en' if lang == 'ar' else 'ar' }}"><span>{{ 'English' if lang == 'ar' else 'العربية' }}</span></a>
+    </div>
+  </header>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="bare-foot"><div class="wrap">© {{ clinic_name }}</div></footer>
+</body>
+</html>

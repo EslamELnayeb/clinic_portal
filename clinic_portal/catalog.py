@@ -73,10 +73,11 @@ def refresh() -> dict:
 def get_catalog() -> dict:
 	entry = frappe.cache().get_value(CACHE_KEY)
 	if entry is None:
-		raw, built_on = frappe.db.get_value(SETTINGS, SETTINGS, ["catalog_json", "catalog_built_on"])
-		if not raw:
+		# as_dict: Frappe 13 returns a Single's values in table order, not in the order asked for
+		row = frappe.db.get_value(SETTINGS, SETTINGS, ["catalog_json", "catalog_built_on"], as_dict=True) or {}
+		if not row.get("catalog_json"):
 			return refresh()  # first request ever / right after a profile change
-		entry = {"data": json.loads(raw), "built_on": str(built_on)}
+		entry = {"data": json.loads(row["catalog_json"]), "built_on": str(row["catalog_built_on"])}
 		frappe.cache().set_value(CACHE_KEY, entry)
 	if (now_datetime() - get_datetime(entry["built_on"])).total_seconds() > STALE_SECONDS:
 		_enqueue_refresh()  # serve the stale copy now, fresh one on the next request
@@ -92,10 +93,13 @@ def schedule_refresh(*args, **kwargs):
 def _enqueue_refresh():
 	if frappe.flags.in_test:
 		return
-	frappe.enqueue(
-		"clinic_portal.catalog.refresh", queue="short", job_id="clinic_portal_catalog_refresh",
-		deduplicate=True, enqueue_after_commit=True,
-	)
+	# Frappe 13 enqueue has no job_id / deduplicate (extra kwargs are passed on to the method)
+	from frappe.utils.background_jobs import get_jobs
+
+	method = "clinic_portal.catalog.refresh"
+	if method in get_jobs(site=frappe.local.site, queue="short").get(frappe.local.site, []):
+		return
+	frappe.enqueue(method, queue="short", enqueue_after_commit=True)
 
 
 def get_provider(doctor: str) -> dict | None:

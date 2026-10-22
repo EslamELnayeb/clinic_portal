@@ -186,6 +186,21 @@ EN = {
 	"روابط": "Links",
 	"الموقع الرئيسي": "Main website",
 	"نسيت كلمة المرور؟": "Forgot your password?",
+	# error pages (www/404, www/message, www/error)
+	"الصفحة غير موجودة": "Page not found",
+	"لم نجد الصفحة التي تبحث عنها. ربما نُقلت أو أن الرابط غير صحيح.": "We couldn't find the page you're looking for. It may have moved, or the link may be wrong.",
+	"غير مسموح": "Access denied",
+	"سجّل الدخول لفتح هذه الصفحة.": "Sign in to open this page.",
+	"ليست لديك صلاحية لفتح هذه الصفحة.": "You don't have permission to open this page.",
+	"رسالة": "Message",
+	"حدث خطأ غير متوقع": "Something went wrong",
+	"نعتذر، حدث خطأ أثناء عرض هذه الصفحة. حاول مرة أخرى بعد قليل، أو تواصل معنا.": "Sorry, something went wrong while loading this page. Please try again in a moment, or contact us.",
+	"العودة إلى الرئيسية": "Back to home",
+	"اتصل": "Call",
+	"إعادة المحاولة": "Try again",
+	"متابعة": "Continue",
+	"تحتاج إلى المساعدة؟": "Need help?",
+	"رمز الخطأ": "Error code",
 }
 
 

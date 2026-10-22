@@ -15,7 +15,7 @@
         <h1><span class="ln"><span>{{ hero.title }}</span></span>{% if hero.subtitle %}<span class="ln"><span class="two">{{ hero.subtitle }}</span></span>{% endif %}</h1>
         {% if hero.description %}<p class="lead blurin">{{ hero.description }}</p>{% endif %}
         <div class="hero-ctas blurin">
-          <a class="pbtn solid lg" href="{{ hero_link }}">{{ hero.button_text or t("احجز موعدك") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
+          <a class="pbtn solid lg" href="{{ hero_link }}"{% if not booking_enabled and book_external %} target="_blank" rel="noopener"{% endif %}>{{ (hero.button_text or t("احجز موعدك")) if booking_enabled else bl("احجز موعدك") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>
           {% if doctors and pages.doctors %}<a class="pbtn lg" href="{{ lp }}/doctors">{{ t("تعرّف على أطبائنا") }}<span class="ico"><svg><use href="#i-arrow"/></svg></span></a>{% endif %}
         </div>
         {% if hero.points %}
