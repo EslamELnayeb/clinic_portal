@@ -1,203 +1,314 @@
 # Clinic Portal
 
-Patient booking PWA and doctor day view for the `clinic` app (clinic.syncorehq.com).
+Public clinic website, patient booking PWA, doctor day view and employee sign-in for the `clinic` app.
 
-- Patients register ID-first and sign in with **National ID / Iqama + mobile + 6-digit PIN**
-  (no SMS), then book / cancel / reschedule appointments written directly to `Client Appointment CT`.
-- Doctors see their day's appointments live.
+- **Website** (`/`, `/en`, …): Arabic-first, English under `/en`, content managed in the desk (Website & Mobile CMS).
+- **Patient portal** (`/portal`): patients register ID-first and sign in with **National ID / Iqama + mobile +
+  6-digit PIN** (no SMS). They book, cancel and reschedule appointments, which are written directly to
+  `Client Appointment CT`.
+- **Doctors** see their day's appointments live (`/portal/doctor/today`).
+- **Staff** sign in to the ERP from the website (`/staff`).
 - The `clinic` app is never modified: integration is done by calling its functions and via hooks.
 
-See `docs/` (or the implementation plan) for the data model, API and deployment notes.
+## Versions and branches
 
-## Install (staging first — never straight to production)
+| Branch / commit | Frappe | Python | Used by |
+|---|---|---|---|
+| `main`, `frappe-v13` | **13.x** (ERPNext 13) | 3.8+ | 2care.sa bench (`/home/frappe/frappe-bench`, site `site1.local`) |
+| `7576f4d` (last Frappe 15 commit) | 15.x | 3.10+ | clinic.syncorehq.com |
+
+`main` is the Frappe 13 backport. A Frappe 15 bench must **not** pull `main`: pin it to `7576f4d` or a
+v15 branch. [Frappe 13 notes](#frappe-13-notes) lists what differs.
+
+On the 2care.sa bench, `2care.sa`, `erp.2care.sa` and `2care.wajihah.sa` are symlinks to `site1.local`: one
+site, one database, all production.
+
+## Install
 
 ```bash
-cd /home/frappe/syncorehq_crm
-./env/bin/pip install -e apps/clinic_portal && echo clinic_portal >> sites/apps.txt   # once per bench
-bench --site clinic-staging.syncorehq.com install-app clinic_portal
-bench build --app clinic_portal            # never a bare `bench build` on the shared bench
-cd apps/clinic_portal/frontend && yarn && yarn build      # rebuilds public/frontend + www/portal.html
-bench --site clinic-staging.syncorehq.com run-tests --app clinic_portal
+cd /home/frappe/frappe-bench
+./env/bin/pip install -e apps/clinic_portal
+echo clinic_portal >> sites/apps.txt                       # keep a trailing newline in apps.txt
+bench --site <site> install-app clinic_portal              # take a backup first
+bench --site <site> clear-cache
+bench build --app clinic_portal                            # links public/ into sites/assets
+supervisorctl restart frappe-bench-web: frappe-bench-workers:   # running workers cannot import a new app
 ```
+
+`install-app` marks every patch as done without running it, so `after_install` runs the idempotent seed
+patches itself (CMS, English content, Care Navigator, default booking service).
 
 Then in the desk:
 
-1. **Clinic Portal Settings**: check lead source / customer group / territory / company / country,
-   **Enable Self-Registration** (on by default), then tick **Enable Online Booking** when doctors are set up.
-2. **Portal Doctor Profile**: one per public doctor, with display name, photo and the services offered online.
-3. Doctors who should use `/portal/doctor/today` need `Doctor.user_id` set and the `Doctor` role.
+1. **Clinic Portal Settings**: check lead source / customer group / territory / company / country and
+   **Enable Self-Registration**. Tick **Enable Online Booking** once doctors are set up. Until then, every
+   booking button on the website opens WhatsApp (or a phone call).
+2. **Website and Mobile Settings → Website URL**: the public address, e.g. `https://2care.sa`. Canonical,
+   hreflang, `og:url` / `og:image` and the sitemap use it. The site's `host_name` stays the ERP address.
+3. **Portal Doctor Profile**: one per public doctor, with display name, photo and the services offered online.
+4. Doctors who should use `/portal/doctor/today` need `Doctor.user_id` set and the `Doctor` role.
 
-Routes: `/portal/` (home), `/portal/book`, `/portal/appointments`, `/portal/doctor/today`.
+## Build the patient portal (frontend)
 
-## Race-test (staging)
+The PWA (Vue 3 + Vite + Tailwind, `frontend/`) needs **Node 20**. Frappe 13 itself runs on the system
+Node 12, so use a separate Node for this build only:
 
 ```bash
-bench --site clinic-staging.syncorehq.com execute clinic_portal.tests.concurrency.run --kwargs "{...}"
+cd apps/clinic_portal/frontend
+export PATH=$HOME/.local/node20/bin:$PATH        # portable Node 20 from nodejs.org
+npx --yes yarn@1.22.22 install
+npx --yes yarn@1.22.22 build                     # → clinic_portal/public/frontend + www/portal.html
 ```
 
-## Notes
+The build output is gitignored, so it has to be rebuilt on the server after every frontend change. The
+public website (`public/website/*`) needs no build: assets are cache-busted by file time.
 
-- Clinic's `update_status()` and `ClientAppointmentCT.save()` (existing docs) write with `db.set_value`,
-  which skips doc hooks — the PWA therefore also polls (30 s slots, 60 s lists) besides socket.io.
-- Brand colours: `frontend/src/theme/tokens.css` (placeholders until the 2Care palette is supplied).
+## Deploy a change
 
-## Registration & login (no SMS)
+```bash
+# frontend changed: build as above
+bench --site <site> reload-doc <module> doctype <doctype>           # a DocType JSON changed
+bench --site <site> clear-cache                                     # hooks.py or www/ pages changed
+supervisorctl restart frappe-bench-web: frappe-bench-workers:       # Python changed (few seconds of downtime)
+```
+
+## Tests
+
+`bench run-tests` fails on Frappe 13 before reaching this app: ERPNext's `before_tests` hook runs its setup
+wizard. Run the modules with `unittest` inside a Frappe connection instead. These modules roll back
+everything:
+
+```bash
+cd sites && ../env/bin/python - <<'EOF'
+import unittest, frappe
+frappe.init(site="site1.local"); frappe.connect(); frappe.set_user("Administrator"); frappe.flags.in_test = True
+mods = ["test_national_id", "test_phone", "test_slots", "test_booking_rules", "test_care_navigator", "test_service_groups"]
+unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromNames([f"clinic_portal.tests.{m}" for m in mods]))
+frappe.db.rollback()
+EOF
+```
+
+`test_booking`, `test_registration` and `tests/concurrency.py` commit records: run them on a staging copy
+only, never on production.
+
+## Structure
+
+| URL | What | Files |
+|---|---|---|
+| `/` | Home | `www/clinic_home.*` (ERPNext 13 owns `home`) |
+| `/about`, `/contact` | About, contact | `www/clinic_about.*`, `www/clinic_contact.*` (route rules; Frappe owns `about` / `contact`) |
+| `/services`, `/doctors`, `/book` | Services explorer, doctor cards, quick booking | `www/services.*`, `www/doctors.*`, `www/book.*` |
+| `/staff` | Employee sign-in to the ERP | `www/staff.*`, `api/staff.py` |
+| `/en`, `/en/…` | English versions of all of the above | `website_route_rules` in `hooks.py` |
+| `/portal/*` | Patient PWA: Login, Register, Dashboard, Book, Appointments, Profile | `frontend/`, served by `www/portal.*` |
+| `/portal/doctor/today` | Doctor day view | `frontend/src/pages/DoctorDay.vue`, `api/doctor.py` |
+| `/sitemap.xml` | Clinic pages in Arabic + English with hreflang | `www/sitemap.*` |
+| 404 / 403 / 500 | Branded error pages (see below) | `www/404.*`, `www/message.*`, `www/error.*` |
+
+Website pages extend `templates/clinic/base.html` (sticky header, mobile menu sheet, footer).
+`clinic_portal/website.py` builds the shared context (`build_context`). Shared partials:
+`templates/clinic/{icons,macros,why,steps}.html`. Assets: `public/website/{site.css,theme.js,core.js}` plus one JS
+file per page.
+
+### Arabic / English
+
+Arabic is at `/`, `/about` …, English at `/en`, `/en/about` …. `build_context` takes the language from the
+URL and sets `frappe.local.lang`. Templates keep Arabic as the source text and call `t("…")`. English
+strings live in `website_i18n.EN`; a missing one falls back to the Arabic. Page content uses the CMS English
+fields, falling back to Arabic when empty.
+
+Frappe 13 keys its page cache by route plus *browser* language, not URL language, so `/about` and
+`/en/about` would serve each other's copy. Website pages are therefore **never page-cached**
+(`context.no_cache = 1`); the CMS data itself stays cached in Redis.
+
+English pages link to `/portal?lang=en`. The portal's language comes from `?lang=`, then the saved choice,
+then the browser's first two letters (Frappe 13 reports e.g. `en-US`). The shell's `lang` / `dir` are
+rendered on the server.
+
+### Error pages
+
+`www/404`, `www/message` (Frappe's generic message page, also used for 403 "Not Permitted") and
+`www/error` (500) replace Frappe's own pages for the **whole site**, desk messages included. Frappe 13
+looks pages up app by app with `frappe` last, so these win.
+
+- They use the website layout, in the URL's language. Message pages follow the language Frappe translated
+  the message into.
+- A guest opening `/app` gets a 403 page whose sign-in button goes to `/staff`. After sign-in, the desk
+  reopens the requested page (`session_last_route`).
+- 500 pages use a bare layout (`templates/clinic/bare.html`) that needs no database. The traceback goes
+  to `logs/web.error.log`, never to the visitor.
+- Shared code: `clinic_portal/error_pages.py`, `templates/clinic/error_card.html`.
+
+### Website speed
+
+- Header links are prerendered on hover/touch (Speculation Rules, Chromium browsers).
+- Images below the fold use `loading="lazy"` + `decoding="async"` with size hints.
+- Sections below the first screen use `.lazy-sec` (`content-visibility:auto`).
+- The before/after comparison (`ba.js`) loads only when that section approaches the screen.
+
+## Registration and login (no SMS)
 
 | Step | Endpoint | Result |
 |---|---|---|
 | 1. ID-first check | `POST auth.check_id(id_no, mobile)` | `registered` → sign in · `existing` (+`needs_dob`) → confirm DOB + choose PIN · `new` → full form · error `ContactReception` when the ID exists with another mobile |
-| 2. Register | `POST auth.register(id_no, mobile, pin, full_name?, gender?, date_of_birth?, city?, district?, email?)` | Reuses the Customer (ID match → else legacy file with same mobile and DOB/name) or creates one; creates a **Website User** (role Portal Patient, PIN = password); signs in; returns `missing` profile fields |
+| 2. Register | `POST auth.register(id_no, mobile, pin, full_name?, gender?, date_of_birth?, city?, district?, email?)` | Reuses the Customer (ID match → else legacy file with the same mobile and DOB/name) or creates one; creates a **Website User** (role Portal Patient, PIN = password); signs in; returns `missing` profile fields |
 | 3. Login | `POST auth.login(id_no, mobile, pin)` | Signs in the Website User linked to that ID |
 | 4. Complete profile | `GET patient.get_profile` / `POST patient.complete_profile(...)` | Pre-filled from the Customer; only empty fields (and email) are editable |
 
-Deduplication: registrations of one ID are serialised with a MariaDB named lock (`GET_LOCK`), the
-Customer lookup runs inside it, and `Portal Patient Link.id_no` / `.user` are unique keys. When several
-Customers share an ID (397 IDs in the data), the one whose mobile matches and was visited last is used and
-the link is flagged **Needs Review** for reception to merge. Filter *Portal Patient Link → Needs Review*.
+**Deduplication:**
+- Registrations of one ID are serialised with a MariaDB named lock (`GET_LOCK`), and the Customer lookup
+  runs inside it. `Portal Patient Link.id_no` and `.user` are unique keys.
+- When several Customers share an ID, the one whose mobile matches and was visited last is used. The link is
+  then flagged **Needs Review** for reception to merge (filter *Portal Patient Link → Needs Review*).
 
-Security: 5 wrong attempts lock an ID for 15 min; per-IP rate limits on every guest endpoint; nothing
-personal is returned before ID + mobile (+ date of birth when on file) are proven; portal users cannot use
-the standard `/login`; reception resets a PIN from the desk (User → Set New Password).
+**Security:**
+- 5 wrong attempts lock an ID for 15 minutes, and every guest endpoint has a per-IP rate limit.
+- Portal users cannot use the standard `/login`.
+- Reception resets a PIN from the desk (User → Set New Password).
+- See [Known issues](#known-issues) for open findings.
 
-## Rollback
+**Employee portal (`/staff`):** drives Frappe's own `LoginManager` step by step and only lets enabled
+**System Users** in. Forced password reset and two-factor are honoured, and the result is the standard Frappe
+session.
 
-```bash
-bench --site clinic.syncorehq.com uninstall-app clinic_portal --yes   # drops our DocTypes, role; disables portal users
-./env/bin/pip uninstall -y clinic_portal && sed -i '/^clinic_portal$/d' sites/apps.txt
-sudo supervisorctl restart syncorehq_crm-web: syncorehq_crm-workers:
-```
-Customers and appointments created through the portal stay (they are normal clinic records); IDs written to
-legacy files are listed in each Customer's comments.
+## Booking catalog
 
-## 0.2 — structure
+`catalog.py` learns services ↔ providers from the last 365 days of `Client Appointment CT` (≥ 3 visits),
+limited to enabled Doctors with a Physician Schedule.
 
-| URL | What |
-|---|---|
-| `/`, `/about`, `/services`, `/doctors`, `/book`, `/contact` | Public website (multi-page, see below) |
-| `/portal` | Patient PWA (Vue, `frontend/`) — opens on **Login**; Register, Dashboard, Book, Appointments, Profile |
-| `/portal/doctor/today` | Doctor day view (desk users with the Doctor role) |
+- Names starting with "Dr." are doctors; others (LASER, Room 14 …) are rooms or devices.
+- Spelling variants of the same service are merged.
+- **Portal Doctor Profile** overrides per provider: hide, Arabic name, photo, title, own services, provider
+  type.
 
-**Booking catalog** (`catalog.py`): services ↔ providers are learned from the last 365 days of
-`Client Appointment CT` (≥ 3 visits), limited to enabled Doctors with a Physician Schedule. Names
-starting with "Dr." are doctors, others (LASER, Room 14 …) rooms/devices. Spelling variants of the
-same service are merged. **Portal Doctor Profile** overrides per provider (hide, Arabic name, photo,
-title, own services, provider type). The catalog is stored in redis + Clinic Portal Settings and
-rebuilt hourly by the scheduler — patients never wait for the ~7 s build.
+The catalog is stored in Redis and in Clinic Portal Settings. It is rebuilt hourly by the scheduler
+(`scheduler_events`), and in the background when a Doctor, Services or profile changes, so patients never
+wait for the ~7 s build. Appointment changes are pushed over socket.io to the patient and the doctor; the PWA
+also polls (30 s slots, 60 s lists). Polling is needed because the clinic app's `update_status()` writes with
+`db.set_value`, which skips doc hooks.
 
-**PWA**: manifest `GET /api/method/clinic_portal.api.pwa.manifest` (scope/start_url `/portal`),
-service worker `GET /api/method/clinic_portal.api.pwa.service_worker` (`Service-Worker-Allowed: /portal`),
-API is network-only (no patient data cached), offline page for navigations. Install button when
-the browser offers `beforeinstallprompt`; step-by-step sheet on iOS; hidden once installed.
+## PWA
 
-**Login performance**: portal sessions skip `LoginManager.setup_boot_cache()` and the desk
-`home_page` computation in `set_user_info()` (desk-only work, 6–10 s on this database for a new
-user). Login/register return the new CSRF token so the SPA continues without a page reload.
+- Manifest: `GET /api/method/clinic_portal.api.pwa.manifest` (scope / start_url `/portal`).
+- Service worker: `GET /api/method/clinic_portal.api.pwa.service_worker` (`Service-Worker-Allowed: /portal`).
+- The API is network-only (no patient data cached); navigations get an offline page.
+- An install button appears when the browser offers `beforeinstallprompt`. iOS gets a step-by-step sheet. The
+  button is hidden once the app is installed.
 
-**Website speed**: public pages are served from Frappe's page cache (~50 ms instead of ~300 ms); every CMS
-save, Clinic Portal Settings save and the hourly catalog refresh drop it (`cms.clear_cache`). /staff is never
-cached. Header links are prerendered on hover/touch (Speculation Rules, Chromium browsers).
-Lazy loading: images below the fold use `loading="lazy"` + `decoding="async"` with size hints; sections below the
-first screen use `.lazy-sec` (`content-visibility:auto`, rendered only when near the viewport); the before/after
-comparison code (`ba.js`) and its drawings/photos load only when that section approaches the screen. After deploying
-CSS/JS changes run `bench --site <site> clear-website-cache` so cached pages pick up the new asset versions.
-
-**Deploy a change** (no downtime):
-```bash
-cd apps/clinic_portal/frontend && yarn build            # frontend
-bench --site clinic.syncorehq.com reload-doc clinic_portal doctype <doctype>   # if a DocType changed
-kill -HUP $(pgrep -f "gunicorn -b 127.0.0.1:8002" -o)  # graceful web reload (python changes)
-```
-(`bench migrate` currently stops at an unrelated ERPNext v16 patch — see the bench notes.)
-
-## Public website
-
-Pages (all extend `templates/clinic/base.html`: sticky header, mobile menu sheet, compact footer):
-
-| Route | Files | Page JS |
-|---|---|---|
-| `/` | `www/home.*` | `home.js` (WebGL hero only here) |
-| `/about` | `www/clinic_about.*` (route rule; frappe owns `www/about`) | — |
-| `/services` | `www/services.*` — explorer (`#svc-N` deep links), derma (`#derma`), before/after (`#smile`) | `services.js` |
-| `/doctors` | `www/doctors.*` — cards (`#dr-<slug>`) | — |
-| `/book` | `www/book.*` — quick booking → `/portal/book` | `book.js` |
-| `/contact` | `www/clinic_contact.*` (route rule; frappe owns `www/contact`) | — |
-| `/staff` | `www/staff.*` — employee portal | `staff.js` |
-
-Shared: `clinic_portal/website.py` (content + `build_context`), `templates/clinic/{icons,macros,why,steps}.html`,
-`public/website/{site.css,theme.js,core.js}`. No build step; assets are cache-busted by file time.
-Old one-page links (`/#services`, `/#book`, …) redirect to their pages. After changing `hooks.py` run
-`bench --site <site> clear-cache`.
-
-### Arabic / English (0.5)
-
-Arabic at `/`, `/about` …; English at `/en`, `/en/about` … (`website_route_rules`). `website_i18n.set_request_language`
-(before_request) sets the language from the URL, so each language has its own page cache. Templates keep Arabic
-as the source text and call `t("…")`; English strings live in `website_i18n.EN` (a missing one falls back to the
-Arabic). Page content uses the CMS English fields (empty English falls back to Arabic). Flag switch in the header,
-the mobile menu and the footer; it keeps the current section, and the patient portal follows the chosen language.
-
-### Website & Mobile CMS (0.4)
+## Website & Mobile CMS
 
 All public content is managed in the desk: workspace **Website & Mobile** (module *Clinic Website*).
 
 | DocType | Holds |
 |---|---|
-| Website and Mobile Settings (single) | clinic name, logo, favicon, colours, website / mobile on-off, **Sections** (per website / mobile, row order), page switches |
+| Website and Mobile Settings (single) | clinic name, **Website URL**, logo, favicon, colours, website / mobile on-off, **Sections** (per website / mobile, row order), page switches |
 | Website Content (single) | hero, about, vision, mission, values, "why us", booking steps (Arabic required, English optional) |
-| Contact Information (single) | phone, WhatsApp, email, emergency, address, maps link, hours, **social links** — single source (patient portal + PWA read it too) |
+| Contact Information (single) | phone, WhatsApp, email, emergency, address, maps link, hours, **social links**: the single source (the portal and PWA read it too) |
 | Website Service / Website Doctor / Website Before After | published lists: enabled, show on website, show on mobile, display order |
 
-Roles: **Clinic Content Manager** (everything) and **Clinic Content Editor** (content; settings and contact read-only,
-no delete). Neither gets access to Doctor, Customer or appointments; the doctor picker uses `cms.doctor_options`.
-Before/after photos need the patient-consent box, are never published without it, and must be public files; big
-uploads are resized to 1600 px on save.
+**Roles:**
+- **Clinic Content Manager:** everything.
+- **Clinic Content Editor:** content only; settings and contact are read-only; no delete.
+- Neither role gets access to Doctor, Customer or appointments. The Clinic Doctor picker uses
+  `cms.doctor_link_query`.
 
-`clinic_portal/cms.py` builds the content (allow-listed fields, cached per platform + language, cleared on every
-save). The website renders it server-side (`website.py` escapes it once for HTML); apps use the public API:
+**Images:** before/after photos need the patient-consent box and must be public files. Big uploads are
+resized to 1600 px on save. Invisible characters pasted with text (word joiner, zero-width space, BOM) are
+stripped.
+
+`clinic_portal/cms.py` builds the content: allow-listed fields, cached per platform + language, cleared on
+every save. The website renders it server-side (`website.py` escapes it once for HTML). Apps use the public
+API:
 
     GET /api/method/clinic_portal.api.content.get_site_content?platform=mobile&lang=en[&if_version=<version>]
     get_settings | get_homepage | get_contact | get_services[&category=] | get_service?slug= |
     get_doctors[&service=] | get_doctor?slug= | get_before_after
 
-Text is plain (clients escape for their own UI); image links are absolute; empty English falls back to Arabic.
-Setup / migration of the old hard-coded content: patch `v0_4.setup_cms` (idempotent; also run by `after_install`).
+Text is plain (clients escape it for their own UI), image links are absolute, and empty English falls back
+to Arabic.
 
-**Doctor photos and the footer logo lockup** are embedded in `2care-dental.html`. Import them once:
-
-    env/bin/python apps/clinic_portal/tools/import_reference_assets.py /path/to/2care-dental.html
-
-Until then each doctor card shows a branded monogram (no broken images). No restart needed.
-
-Website CTAs deep-link into the live booking flow: `/portal/book?q=<search>&group=dental|derma&doctor=<Doctor>`.
-The hero 3D (WebGL) falls back to an SVG tooth without a GPU, on slow devices, or with reduced motion (static frame).
+The website CTAs deep-link into the booking flow: `/portal/book?q=<search>&group=dental|derma&doctor=<Doctor>`.
+The hero 3D (WebGL) falls back to an SVG tooth when there's no GPU, on slow devices, or with reduced motion.
 Force it for testing with `/?gl=force`.
 
-## Care Navigator (guided booking), v0.6
+## Care Navigator (guided booking)
 
-Phase 0 (data readiness) and Phase 1 (booking a known service through a category's Booking Items)
-are in place. Until a category has enabled Booking Items, patients see exactly the old flow.
+Phases 0 (data readiness) and 1 (booking a known service through a category's Booking Items) are in place.
+Until a category has enabled Booking Items, patients see the plain flow.
 
-- Phase 1: `/book` shows a "Type of visit" step when a category has several items and hands off
-  to `/portal/book?item=<Booking Item>&ch=web` (q/group/doctor still work for one release). The
-  PWA lists categories above the service list. `get_booking_catalog` returns `categories`;
-  `get_available_dates`, `get_slots`, `patient.book` and `patient.reschedule` accept an optional
-  `booking_item` (checked server-side: enabled for the channel, same service, eligible doctor;
-  417 otherwise). An item's duration keeps the doctor's slot grid and needs continuous free
-  working time. Appointments record Booking Channel (Website / Portal), Path and Category.
-  The Website Service form has *Online Booking → Suggest Booking Items*.
+- `/book` shows a "Type of visit" step when a category has several items, and hands off to
+  `/portal/book?item=<Booking Item>&ch=web`.
+  - `get_available_dates`, `get_slots`, `patient.book` and `patient.reschedule` accept an optional
+    `booking_item`, checked server-side: enabled for the channel, same service, eligible doctor.
+  - Appointments record Booking Channel (Website / Portal), Booking Path and Service Category.
+- **Desk → Online Booking** (role *Online Booking Manager*):
+  - Booking Reasons (tree).
+  - Service Categories (Website Service → *Booking Items*).
+  - Doctor Coverage (Portal Doctor Profile → *Service Categories Covered*; also the button on the Doctor
+    form).
+  - Clinic Portal Settings, and the **Online Booking Coverage** report.
+- **Booking Reasons** are navigation only, never a diagnosis.
+  - A reason can only be enabled after clinical sign-off (Review Status = Approved).
+  - The Booking Reason field on `Client Appointment CT` is permlevel 1: customer service (خدمات عملاء)
+    cannot read it.
+  - It must never be put in WhatsApp / SMS / email templates or analytics.
 
-- **Desk → Online Booking** (role *Online Booking Manager*): Booking Reasons (tree), Service
-  Categories (Website Service → *Booking Items*), Doctor Coverage (Portal Doctor Profile →
-  *Service Categories Covered*; also the *Online Booking Coverage* button on the Doctor form),
-  Clinic Portal Settings (guided booking switch, coverage source, urgent / not-offered texts,
-  duplicate clinic services) and the **Online Booking Coverage** report.
-- Booking Reasons are navigation only (no diagnosis). A reason can only be enabled after clinical
-  sign-off (Review Status = Approved); the starter tree is seeded as Draft and disabled.
-- Doctor coverage source defaults to *Curated then History*: a doctor with empty coverage tables
-  keeps the services learned from appointment history (`navigator.py`).
-- `Client Appointment CT` gets read-only fields *Booking Channel*, *Booking Path*, *Service
-  Category* and *Booking Reason*. Booking Reason is permlevel 1: System Manager, Healthcare
-  Administrator, Doctor, Physician, طبيب and موظف استقبال can read it; خدمات عملاء cannot. It must
-  never be put in WhatsApp/SMS/email templates or analytics.
-- Deploy: `clinic_portal.patches.v0_6.care_navigator_setup` (idempotent), run like the earlier
-  patches (reload-doc style; see the note on `bench migrate` above).
+## Frappe 13 notes
+
+The app was written for Frappe 15. The backport changed:
+
+| Area | Frappe 15 | Frappe 13 (this branch) |
+|---|---|---|
+| Type hints | evaluated | `from __future__ import annotations` in every module |
+| Cache | `frappe.cache.x` | `frappe.cache().x` |
+| Singles | `db.set_single_value`; ordered `get_value` lists | `db.set_value(dt, None, …)`; `get_value(…, as_dict=True)` (v13 returns table order) |
+| Background jobs | `enqueue(job_id=, deduplicate=)` | plain `enqueue`, skipped when already queued |
+| Realtime | website room, socket.io 4 | site room, `socket.io-client` 2.x, default namespace |
+| Website language | `before_request` hook + page cache | language set in `build_context`, no page cache |
+| Home page | `www/home` | `www/clinic_home` (ERPNext 13 owns `home`) |
+| DocTypes | Tab Break, Autocomplete, v15 workspaces | Section Break, Link (`Website Doctor.doctor`), v13 workspace JSON |
+| Tests | `FrappeTestCase` | `clinic_portal.tests.FrappeTestCase` (unittest + rollback) |
+| Pillow | `Image.Resampling` | falls back to `Image.LANCZOS` (Pillow 8) |
+| Staff login | `disable_user_pass_login`, `User._reset_password` | setting checked only if it exists; `User.reset_password` |
+
+## Known issues
+
+From the October 2026 audit, still open:
+
+**Registration (high):**
+- Linking an existing patient file needs no proof beyond ID + mobile on file (when the file has no date of
+  birth), or mobile + exact name for legacy files. The legacy path also writes the entered ID onto the file.
+- Fake patients can be mass-registered.
+- Fix: verify the mobile by SMS OTP, or send these matches to reception for approval. Until then, consider
+  switching **Enable Self-Registration** off.
+
+**Accounts (medium):**
+- `auth.check_id` reveals whether an ID belongs to a patient.
+- The `/staff` IP limit trusts `CF-Connecting-IP`, but the site isn't behind Cloudflare.
+- Patient passwords can be guessed through `/api/method/login`. The hook blocks the session, but only after
+  the password check, and Frappe's `allow_login_after_fail` is 0.
+- The per-ID lockout can be triggered by anyone who knows the ID.
+
+**Configuration:** `developer_mode: 1` in production sends tracebacks to guests. It is now safe to turn off.
+
+**Realtime:** the `clinic_portal:slots_changed` event reaches nobody. `realtime.py` passes `room=` explicitly,
+and Frappe 13 rewrites any explicit room into a chat room. Open booking screens only notice a taken slot on
+their next poll. Fix: drop the `room=` argument (the default is the site room).
+
+**Minor:**
+- Server error texts in the PWA can show in the wrong language.
+- The focus outline and some text colours are below WCAG contrast.
+
+## Rollback
+
+Take a backup first (`bench --site <site> backup`), then:
+
+```bash
+bench --site <site> uninstall-app clinic_portal --yes   # drops this app's DocTypes and roles; disables portal users
+./env/bin/pip uninstall -y clinic_portal && sed -i '/^clinic_portal$/d' sites/apps.txt
+bench --site <site> clear-cache
+supervisorctl restart frappe-bench-web: frappe-bench-workers:
+```
+
+Customers and appointments created through the portal stay: they are normal clinic records. IDs written to
+legacy files are listed in each Customer's comments.
