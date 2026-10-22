@@ -1,5 +1,7 @@
 """Saudi mobile number helpers. Pure python (no frappe import) so they are unit-testable anywhere."""
 
+from __future__ import annotations
+
 import re
 
 _MOBILE_RE = re.compile(r"^(?:\+?966|00966|0)?(5\d{8})$")

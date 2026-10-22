@@ -8,6 +8,8 @@ Rules (see README "Registration"):
 - Existing data is never revealed before the caller proved ID + mobile (+ date of birth if on file).
 """
 
+from __future__ import annotations
+
 import hashlib
 import re
 from contextlib import contextmanager
@@ -158,17 +160,17 @@ def _fail_key(id_no: str) -> str:
 
 
 def assert_not_locked(id_no: str):
-	if cint(frappe.cache.get_value(_fail_key(id_no))) >= MAX_FAILURES:
+	if cint(frappe.cache().get_value(_fail_key(id_no))) >= MAX_FAILURES:
 		frappe.throw(_("Too many attempts. Please try again in 15 minutes or contact reception."), InvalidLogin)
 
 
 def record_failure(id_no: str):
-	count = cint(frappe.cache.get_value(_fail_key(id_no))) + 1
-	frappe.cache.set_value(_fail_key(id_no), count, expires_in_sec=LOCK_SECONDS)
+	count = cint(frappe.cache().get_value(_fail_key(id_no))) + 1
+	frappe.cache().set_value(_fail_key(id_no), count, expires_in_sec=LOCK_SECONDS)
 
 
 def clear_failures(id_no: str):
-	frappe.cache.delete_value(_fail_key(id_no))
+	frappe.cache().delete_value(_fail_key(id_no))
 
 
 # ---------------------------------------------------------------------------

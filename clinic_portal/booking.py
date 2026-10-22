@@ -4,6 +4,8 @@ Reuses clinic's `get_availability_data` (schedule, Ramadan schedule, existing ap
 and never modifies the clinic app.
 """
 
+from __future__ import annotations
+
 import frappe
 from frappe import _
 from frappe.utils import add_days, cint, getdate, now_datetime, nowdate

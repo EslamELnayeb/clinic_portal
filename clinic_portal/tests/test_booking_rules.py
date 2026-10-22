@@ -5,7 +5,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from clinic_portal.tests import FrappeTestCase
 
 from clinic_portal import booking, catalog, navigator
 
@@ -96,9 +96,9 @@ class TestCuratedCoverage(FrappeTestCase):
 		self.assertEqual(built[doctor]["services"], [catalog.canonical_service(service)])
 		self.assertEqual(built[other]["services"], providers[other]["services"])  # untouched
 
-		frappe.db.set_single_value("Clinic Portal Settings", "doctor_service_source", navigator.HISTORY)
+		frappe.db.set_value("Clinic Portal Settings", None, "doctor_service_source", navigator.HISTORY)
 		self.assertEqual(set(catalog._build()["providers"][doctor]["services"]), set(providers[doctor]["services"]))
-		frappe.db.set_single_value("Clinic Portal Settings", "doctor_service_source", navigator.CURATED)
+		frappe.db.set_value("Clinic Portal Settings", None, "doctor_service_source", navigator.CURATED)
 		self.assertEqual(list(catalog._build()["providers"]), [doctor])
 
 
@@ -134,5 +134,7 @@ class TestWhatsAppOnly(FrappeTestCase):
 	def test_doctors_field_link_query(self):
 		from frappe.desk.search import search_link
 
-		rows = search_link("Doctor", "", query="clinic_portal.cms.doctor_link_query")
+		# Frappe 13: search_link puts the rows in frappe.response instead of returning them.
+		search_link("Doctor", "", query="clinic_portal.cms.doctor_link_query")
+		rows = frappe.response.get("results")
 		self.assertTrue(rows and all("value" in r and "description" in r for r in rows))

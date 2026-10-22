@@ -2,7 +2,7 @@
 
 from clinic_portal import website
 
-no_cache = 0  # same HTML for every visitor: served from the page cache (cleared by cms.clear_cache)
+no_cache = 1  # Frappe 13 keys the page cache by browser language, not URL: /en/… and /… would mix
 sitemap = 0  # listed as /about, not /clinic_about
 
 

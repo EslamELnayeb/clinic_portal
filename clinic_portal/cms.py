@@ -11,6 +11,8 @@ public fields only; disabled / hidden content never leaves the server. Results a
 platform + language and dropped whenever any CMS document is saved (see `clear_cache`).
 """
 
+from __future__ import annotations
+
 import hashlib
 import html
 import io
@@ -54,22 +56,22 @@ MAX_IMAGE_BYTES = 350 * 1024
 def clear_cache(*args, **kwargs):
 	# Rendered website pages (Frappe page cache) and remembered 404s (a hidden page must come back as
 	# soon as it is switched on). Also hooked to Clinic Portal Settings and the booking catalog refresh.
-	frappe.cache.delete_value("website_page")
-	frappe.cache.delete_value("website_404")
+	frappe.cache().delete_value("website_page")
+	frappe.cache().delete_value("website_404")
 	for platform in PLATFORMS:
 		for lang in LANGS:
 			for absolute in (0, 1):
-				frappe.cache.delete_value(f"{CACHE_PREFIX}:{platform}:{lang}:{absolute}")
+				frappe.cache().delete_value(f"{CACHE_PREFIX}:{platform}:{lang}:{absolute}")
 
 
 def get_content(platform: str = "web", lang: str = "ar", absolute: bool = False) -> dict:
 	platform = platform if platform in PLATFORMS else "web"
 	lang = lang if lang in LANGS else "ar"
 	key = f"{CACHE_PREFIX}:{platform}:{lang}:{int(bool(absolute))}"
-	data = frappe.cache.get_value(key)
+	data = frappe.cache().get_value(key)
 	if data is None:
 		data = _build(platform, lang, absolute)
-		frappe.cache.set_value(key, data, expires_in_sec=CACHE_TTL)
+		frappe.cache().set_value(key, data, expires_in_sec=CACHE_TTL)
 	return data
 
 

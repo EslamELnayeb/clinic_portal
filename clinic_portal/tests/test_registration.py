@@ -7,7 +7,7 @@ deleted in tearDown.
 """
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from clinic_portal.tests import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
 from clinic_portal import registration as reg
@@ -35,8 +35,8 @@ class TestRegistration(FrappeTestCase):
 	def tearDown(self):
 		frappe.set_user("Administrator")
 		for id_no in self.ids:
-			frappe.cache.delete_value(reg._fail_key(id_no))
-			frappe.cache.delete(frappe.cache.make_key(f"clinic_portal:rl:portal_login:{id_no}"))
+			frappe.cache().delete_value(reg._fail_key(id_no))
+			frappe.cache().delete(frappe.cache().make_key(f"clinic_portal:rl:portal_login:{id_no}"))
 			for link in frappe.get_all(LINK, filters={"id_no": id_no}, fields=["name", "user", "customer"]):
 				frappe.delete_doc(LINK, link.name, force=True, ignore_permissions=True)
 				frappe.delete_doc("User", link.user, force=True, ignore_permissions=True)

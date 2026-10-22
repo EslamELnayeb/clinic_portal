@@ -1,6 +1,8 @@
 """Endpoints for logged-in patients. Every call is scoped to the Customers linked to the
 session user through Portal Patient Link."""
 
+from __future__ import annotations
+
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit

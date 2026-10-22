@@ -28,6 +28,8 @@ hourly scheduler job rebuilds it, and a stale copy (> STALE_SECONDS) triggers a 
 while still being served. Only a profile change (or the very first request) builds inline.
 """
 
+from __future__ import annotations
+
 import json
 import re
 
@@ -45,8 +47,8 @@ RESOURCE = "Room / Device"
 
 def clear_cache(*args, **kwargs):
 	"""Drop every copy (a profile changed) and rebuild in the background."""
-	frappe.cache.delete_value(CACHE_KEY)
-	frappe.db.set_single_value(SETTINGS, {"catalog_json": None, "catalog_built_on": None})
+	frappe.cache().delete_value(CACHE_KEY)
+	frappe.db.set_value(SETTINGS, None, {"catalog_json": None, "catalog_built_on": None})
 	_enqueue_refresh()
 
 
@@ -54,10 +56,10 @@ def refresh() -> dict:
 	"""Rebuild and store the catalog. Hourly scheduler job; also called in the background."""
 	data = _build()
 	built_on = now_datetime()
-	frappe.db.set_single_value(
-		SETTINGS, {"catalog_json": json.dumps(data, default=str), "catalog_built_on": built_on}
+	frappe.db.set_value(
+		SETTINGS, None, {"catalog_json": json.dumps(data, default=str), "catalog_built_on": built_on}
 	)
-	frappe.cache.set_value(CACHE_KEY, {"data": data, "built_on": str(built_on)})
+	frappe.cache().set_value(CACHE_KEY, {"data": data, "built_on": str(built_on)})
 	# Website pages show which doctors can be booked online: re-render them from the new catalog.
 	from clinic_portal import cms
 
@@ -69,13 +71,13 @@ def refresh() -> dict:
 
 
 def get_catalog() -> dict:
-	entry = frappe.cache.get_value(CACHE_KEY)
+	entry = frappe.cache().get_value(CACHE_KEY)
 	if entry is None:
 		raw, built_on = frappe.db.get_value(SETTINGS, SETTINGS, ["catalog_json", "catalog_built_on"])
 		if not raw:
 			return refresh()  # first request ever / right after a profile change
 		entry = {"data": json.loads(raw), "built_on": str(built_on)}
-		frappe.cache.set_value(CACHE_KEY, entry)
+		frappe.cache().set_value(CACHE_KEY, entry)
 	if (now_datetime() - get_datetime(entry["built_on"])).total_seconds() > STALE_SECONDS:
 		_enqueue_refresh()  # serve the stale copy now, fresh one on the next request
 	return entry["data"]

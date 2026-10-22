@@ -4,6 +4,8 @@ All content comes from the Website & Mobile CMS (`clinic_portal.cms`), the same 
 reads through `clinic_portal.api.content`. Nothing clinic-specific is hard-coded here.
 """
 
+from __future__ import annotations
+
 import os
 
 import frappe
@@ -35,10 +37,10 @@ def asset_version(*files: str) -> str:
 
 
 def _patient_count() -> int:
-	patients = frappe.cache.get_value("clinic_portal:patient_count")
+	patients = frappe.cache().get_value("clinic_portal:patient_count")
 	if patients is None:
 		patients = frappe.db.count("Customer", {"disabled": 0})
-		frappe.cache.set_value("clinic_portal:patient_count", patients, expires_in_sec=24 * 3600)
+		frappe.cache().set_value("clinic_portal:patient_count", patients, expires_in_sec=24 * 3600)
 	return cint(patients)
 
 
@@ -78,6 +80,7 @@ def build_context(context, active: str, *, title: str | None = None, description
 	"""`page`: the CMS page switch this route depends on (hidden page → 404).
 	Language: Arabic at /…, English at /en/… (website_i18n); `t()` translates the templates' Arabic text."""
 	lang = request_lang()
+	frappe.local.lang = lang  # Frappe 13 has no before_request hook (see website_i18n.set_request_language)
 	t = translator(lang)
 	context.lang, context.dir, context.t = lang, ("ltr" if lang == "en" else "rtl"), t
 	context.u = lambda path: localized_path(path, lang)

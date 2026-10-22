@@ -16,6 +16,8 @@ gets one implicit item ("cat:<Website Service>") recorded as that service, offer
 doctors whose Portal Doctor Profile lists the category (never by history).
 """
 
+from __future__ import annotations
+
 import frappe
 from frappe import _
 from frappe.utils import cint
@@ -139,7 +141,7 @@ class ItemNotAvailable(frappe.ValidationError):
 
 
 def clear_cache(*args, **kwargs):
-	frappe.cache.delete_value(CACHE_KEY)
+	frappe.cache().delete_value(CACHE_KEY)
 
 
 def on_coverage_change(*args, **kwargs):
@@ -149,10 +151,10 @@ def on_coverage_change(*args, **kwargs):
 
 
 def get_data() -> dict:
-	data = frappe.cache.get_value(CACHE_KEY)
+	data = frappe.cache().get_value(CACHE_KEY)
 	if data is None:
 		data = _build()
-		frappe.cache.set_value(CACHE_KEY, data, expires_in_sec=CACHE_TTL)
+		frappe.cache().set_value(CACHE_KEY, data, expires_in_sec=CACHE_TTL)
 	return data
 
 

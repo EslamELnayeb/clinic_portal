@@ -3,6 +3,8 @@
 Staff accounts are never reachable through these endpoints (see registration.block_standard_login
 and registration.create_website_user)."""
 
+from __future__ import annotations
+
 import frappe
 from frappe.rate_limiter import rate_limit
 

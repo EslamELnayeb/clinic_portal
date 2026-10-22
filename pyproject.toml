@@ -4,7 +4,7 @@ authors = [
     { name = "SyncoreHQ", email = "ahmedemamhatem@gmail.com"}
 ]
 description = "Patient & doctor booking portal (PWA) for the Clinic app"
-requires-python = ">=3.10"
+requires-python = ">=3.8"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = []
@@ -14,7 +14,7 @@ requires = ["flit_core >=3.4,<4"]
 build-backend = "flit_core.buildapi"
 
 [tool.bench.frappe-dependencies]
-frappe = ">=15.0.0,<16.0.0"
+frappe = ">=13.0.0,<14.0.0"
 
 [tool.bench.assets]
 build_dir = "./frontend"
@@ -23,7 +23,7 @@ index_html_path = "../clinic_portal/www/portal.html"
 
 [tool.ruff]
 line-length = 110
-target-version = "py310"
+target-version = "py38"
 
 [tool.ruff.format]
 indent-style = "tab"

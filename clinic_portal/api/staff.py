@@ -14,6 +14,8 @@ sessions" and every role/permission keep working exactly as for /login. Password
 logged or returned; failures reach the browser only as a short error code.
 """
 
+from __future__ import annotations
+
 import frappe
 from frappe.core.doctype.activity_log.activity_log import add_authentication_log
 from frappe.sessions import delete_session
@@ -43,10 +45,10 @@ def _client_ip() -> str:
 
 
 def _over_limit(kind: str, key: str, limit: tuple[int, int]) -> bool:
-	cache_key = frappe.cache.make_key(f"clinic_portal:staff_login:{kind}:{key.lower()}")  # per-site key
-	count = frappe.cache.incr(cache_key)
+	cache_key = frappe.cache().make_key(f"clinic_portal:staff_login:{kind}:{key.lower()}")  # per-site key
+	count = frappe.cache().incr(cache_key)
 	if count == 1:
-		frappe.cache.expire(cache_key, limit[1])
+		frappe.cache().expire(cache_key, limit[1])
 	return count > limit[0]
 
 

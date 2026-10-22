@@ -11,4 +11,4 @@ def execute():
 	frappe.reload_doc("clinic_portal", "doctype", "clinic_portal_settings")
 	if frappe.db.get_single_value(SETTINGS, "default_booking_service") or not frappe.db.exists("Services", CONSULTATION):
 		return
-	frappe.db.set_single_value(SETTINGS, "default_booking_service", CONSULTATION)
+	frappe.db.set_value(SETTINGS, None, "default_booking_service", CONSULTATION)

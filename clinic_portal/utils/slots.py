@@ -1,5 +1,7 @@
 """Slot arithmetic. Times are integer minutes after midnight. Pure python, no frappe import."""
 
+from __future__ import annotations
+
 from datetime import time, timedelta
 
 

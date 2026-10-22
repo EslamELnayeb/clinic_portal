@@ -7,6 +7,8 @@ shape is the same for every client. `get_site_content` returns everything in one
 `version`; pass it back as `if_version` to get `{"not_modified": true}` when nothing changed.
 """
 
+from __future__ import annotations
+
 import frappe
 
 from clinic_portal import cms

@@ -1,10 +1,12 @@
 """Website Service → Grouped Services: website grouping only (doctor cards and booking unchanged).
 Nothing here commits; group rows are faked in memory."""
 
+from __future__ import annotations
+
 from unittest.mock import patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from clinic_portal.tests import FrappeTestCase
 
 from clinic_portal import cms
 

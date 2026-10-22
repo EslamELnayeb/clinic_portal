@@ -23,7 +23,7 @@ website_route_rules = [
 	{"from_route": "/about", "to_route": "clinic_about"},
 	{"from_route": "/contact", "to_route": "clinic_contact"},
 	# English website: the same pages under /en (language taken from the URL, see website_i18n).
-	{"from_route": "/en", "to_route": "home"},
+	{"from_route": "/en", "to_route": "clinic_home"},
 	{"from_route": "/en/about", "to_route": "clinic_about"},
 	{"from_route": "/en/services", "to_route": "services"},
 	{"from_route": "/en/doctors", "to_route": "doctors"},
@@ -32,11 +32,12 @@ website_route_rules = [
 	{"from_route": "/en/staff", "to_route": "staff"},
 ]
 
-# Website pages: language from the URL (/en/… = English) before the page cache is consulted.
-before_request = ["clinic_portal.website_i18n.set_request_language"]
+# Website pages: language from the URL (/en/… = English). Frappe 13 has no before_request hook, so
+# website.build_context sets frappe.local.lang and the pages skip the page cache (no_cache = 1).
 
-# "/" is the public clinic website (www/home.html); the patient portal lives at /portal.
-home_page = "home"
+# "/" is the public clinic website (www/clinic_home.html: erpnext 13 has its own "home" page); the patient
+# portal lives at /portal.
+home_page = "clinic_home"
 
 # Portal patients sign in only via the portal (ID + mobile + password), never via /login.
 on_login = "clinic_portal.registration.block_standard_login"

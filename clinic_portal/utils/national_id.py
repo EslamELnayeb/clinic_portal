@@ -1,5 +1,7 @@
 """Saudi National ID / Iqama helpers. Pure python (no frappe import) so they are unit-testable."""
 
+from __future__ import annotations
+
 import re
 
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")

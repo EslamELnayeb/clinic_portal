@@ -43,13 +43,16 @@ def after_install():
 	setup_cms.seed_doctors(names)
 	setup_cms.seed_before_after(names)
 
-	# Care Navigator (0.6): role, desk, appointment fields, draft reason tree (same steps as the patch).
+	# A fresh install marks every patch as done without running it: run the idempotent seed patches here.
+	# 0.5 English CMS text, 0.6 Care Navigator (role, desk, appointment fields, reason tree, duplicates,
+	# doctor profiles, backfills), 0.7 default booking service.
+	from clinic_portal.patches.v0_5 import english_content
 	from clinic_portal.patches.v0_6 import care_navigator_setup as nav
+	from clinic_portal.patches.v0_7 import default_booking_service
 
-	nav.setup_role_and_desk()
-	nav.setup_appointment_fields()
-	nav.seed_starter_tree()
-	nav.seed_settings()
+	english_content.execute()
+	nav.execute()
+	default_booking_service.execute()
 
 
 def before_uninstall():

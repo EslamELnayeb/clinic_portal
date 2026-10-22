@@ -38,7 +38,7 @@
  "fields": [
   {
    "fieldname": "branding_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "Branding"
   },
   {
@@ -104,7 +104,7 @@
   },
   {
    "fieldname": "sections_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "Sections"
   },
   {

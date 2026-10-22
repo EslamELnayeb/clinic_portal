@@ -1,12 +1,12 @@
 """Socket.io notifications for the PWA.
 
-- `clinic_portal:slots_changed` {doctor, date}   -> "website" room (guests included). No PII.
+- `clinic_portal:slots_changed` {doctor, date}   -> site room (every socket, guests included). No PII.
 - `clinic_portal:appointment`   {name, status, date, doctor} -> the patient's portal users and
   the doctor's user only.
 """
 
 import frappe
-from frappe.realtime import get_website_room
+from frappe.realtime import get_site_room
 from frappe.utils import getdate
 
 SLOTS_EVENT = "clinic_portal:slots_changed"
@@ -41,7 +41,7 @@ def _publish(name, doctor, client, status, date, extra_dates):
 	dates = {str(getdate(d)) for d in [date, *extra_dates] if d}
 	for d in dates:
 		frappe.publish_realtime(
-			SLOTS_EVENT, {"doctor": doctor, "date": d}, room=get_website_room(), after_commit=True
+			SLOTS_EVENT, {"doctor": doctor, "date": d}, room=get_site_room(), after_commit=True
 		)
 
 	payload = {"name": name, "status": status, "date": str(getdate(date)) if date else None, "doctor": doctor}

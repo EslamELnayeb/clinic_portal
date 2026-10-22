@@ -6,6 +6,8 @@ Info = needs a clinic decision or is shown for review. Read-only: it never chang
 The Services master has no enabled/disabled flag, so "disabled services still linked" is reported as
 booking items whose service had no appointment in the last year (probably retired)."""
 
+from __future__ import annotations
+
 import frappe
 from frappe import _
 from frappe.utils import add_days, cint, nowdate

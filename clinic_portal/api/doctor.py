@@ -1,5 +1,7 @@
 """Endpoints for doctors (existing desk users with the Doctor role and Doctor.user_id set)."""
 
+from __future__ import annotations
+
 import frappe
 from frappe import _
 from frappe.utils import cint, getdate, nowdate

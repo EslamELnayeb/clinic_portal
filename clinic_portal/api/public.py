@@ -1,5 +1,7 @@
 """Guest endpoints used by the booking wizard. They never return patient data."""
 
+from __future__ import annotations
+
 import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, cint, getdate

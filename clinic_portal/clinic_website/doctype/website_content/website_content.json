@@ -61,7 +61,7 @@
  "fields": [
   {
    "fieldname": "hero_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "Hero"
   },
   {
@@ -156,7 +156,7 @@
   },
   {
    "fieldname": "about_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "About"
   },
   {
@@ -188,7 +188,7 @@
   },
   {
    "fieldname": "vision_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "Vision & Mission"
   },
   {
@@ -257,7 +257,7 @@
   },
   {
    "fieldname": "values_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "Values"
   },
   {
@@ -269,7 +269,7 @@
   },
   {
    "fieldname": "highlights_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "Why Us"
   },
   {
@@ -280,7 +280,7 @@
   },
   {
    "fieldname": "steps_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "Booking Steps"
   },
   {
@@ -291,7 +291,7 @@
   },
   {
    "fieldname": "help_tab",
-   "fieldtype": "Tab Break",
+   "fieldtype": "Section Break",
    "label": "Visibility"
   },
   {

@@ -80,9 +80,9 @@
   },
   {
    "fieldname": "doctor",
-   "fieldtype": "Autocomplete",
+   "fieldtype": "Link",
    "label": "Clinic Doctor",
-   "options": "",
+   "options": "Doctor",
    "unique": 1,
    "description": "Optional. Type a name or DOC number. Links “Book with this doctor” to the booking wizard (booking setup stays in Portal Doctor Profile)."
   },

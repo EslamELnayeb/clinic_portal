@@ -166,7 +166,7 @@ def seed_starter_tree():
 
 def seed_settings():
 	if not frappe.db.get_single_value(SETTINGS, "doctor_service_source"):
-		frappe.db.set_single_value(SETTINGS, "doctor_service_source", "Curated then History")
+		frappe.db.set_value(SETTINGS, None, "doctor_service_source", "Curated then History")
 
 
 def seed_duplicates():

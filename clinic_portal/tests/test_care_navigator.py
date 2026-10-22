@@ -4,7 +4,7 @@ coverage report. Nothing here commits; every change is rolled back."""
 from unittest.mock import patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from clinic_portal.tests import FrappeTestCase
 
 from clinic_portal import navigator
 from clinic_portal.clinic_portal.report.online_booking_coverage import online_booking_coverage as coverage

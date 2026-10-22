@@ -7,7 +7,7 @@ explicitly instead of relying on the test-case rollback.
 """
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from clinic_portal.tests import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
 from clinic_portal import booking
