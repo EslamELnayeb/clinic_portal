@@ -31,14 +31,19 @@
       stage.style.setProperty("--my", e.clientY - r.top + "px");
     });
     // Deep links from other pages: /services#svc-<slug> (or the older #svc-<number>) opens that service.
+    // A service shown inside a group (doctor-card chips link to it) opens the group and highlights it.
     var fromHash = function () {
-      var m = /^#svc-(.+)$/.exec(decodeURIComponent(location.hash)), i = -1;
+      var m = /^#svc-(.+)$/.exec(decodeURIComponent(location.hash)), i = -1, item = null;
       if (m) tabs.forEach(function (b, j) { if (b.getAttribute("data-slug") === m[1]) i = j; });
+      if (m && i < 0) tabs.forEach(function (b, j) { if (i < 0 && (" " + (b.getAttribute("data-members") || "") + " ").indexOf(" " + m[1] + " ") > -1) i = j; });
       if (m && i < 0 && /^\d+$/.test(m[1])) i = +m[1] - 1;
       if (i < 0 || i >= tabs.length) return;
       pickSvc(i);
-      var target = window.innerWidth <= 1060 ? svcList : stage;
-      setTimeout(function () { target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }, 60);
+      stage.querySelectorAll(".gsvc.hl").forEach(function (el) { el.classList.remove("hl"); });
+      if (m) item = document.getElementById("gsvc-" + m[1]);
+      if (item) item.classList.add("hl");
+      var target = item || (window.innerWidth <= 1060 ? svcList : stage);
+      setTimeout(function () { target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: item ? "center" : "start" }); }, 60);
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);

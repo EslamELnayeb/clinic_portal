@@ -1,15 +1,22 @@
 <template>
-  <img v-if="src" :src="src" alt="" class="shrink-0 rounded-2xl object-cover" :style="dim" loading="lazy" />
-  <span v-else class="grid shrink-0 place-items-center rounded-2xl font-display font-bold text-white" :style="{ ...dim, background: bg }" aria-hidden="true">
-    <Icon v-if="icon" :name="icon" :size="size * 0.45" />
+  <!-- One fixed square frame for every doctor: photos fill it from the top (faces stay in view, never
+       stretched); no photo or a photo that fails to load falls back to the initial / icon. -->
+  <span class="relative grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-50 font-display font-bold text-white ring-1 ring-line"
+    :style="showPhoto ? dim : { ...dim, background: bg }" aria-hidden="true">
+    <img v-if="showPhoto" :src="src" alt="" class="absolute inset-0 h-full w-full object-cover object-top"
+      :width="size" :height="size" loading="lazy" decoding="async" @error="failed = true" />
+    <Icon v-else-if="icon" :name="icon" :size="size * 0.45" />
     <template v-else>{{ initial }}</template>
   </span>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 const props = defineProps({ name: String, src: String, icon: String, size: { type: Number, default: 52 } })
+const failed = ref(false)
+watch(() => props.src, () => (failed.value = false))
+const showPhoto = computed(() => !!props.src && !failed.value)
 const dim = computed(() => ({ width: `${props.size}px`, height: `${props.size}px`, fontSize: `${props.size * 0.4}px` }))
 const initial = computed(() => (props.name || '').replace(/^(د\.|dr\.?)\s*/i, '').trim().charAt(0).toUpperCase())
 const PALETTE = ['#2a68a6', '#3b86c0', '#245f9e', '#8e5a85', '#5a7fa8', '#6a4c93']

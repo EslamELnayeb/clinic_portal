@@ -57,6 +57,12 @@ def en_count(n: int, word: str) -> str:
 	return f"{n} {word}{'' if n == 1 else 's'}"
 
 
+def _services_count(n: int, lang: str) -> str:
+	if lang != "ar":
+		return en_count(n, "service")
+	return "خدمة واحدة" if n == 1 else ar_count(n, "خدمة", "خدمتان", "خدمات", "خدمة")
+
+
 def ar_count(n: int, one: str, two: str, few: str, many: str) -> str:
 	"""Arabic number agreement: 1 طبيب واحد, 2 طبيبان, 3–10 أطباء, 11+ طبيباً."""
 	if n == 1:
@@ -125,10 +131,15 @@ def build_context(context, active: str, *, title: str | None = None, description
 	hero = home.get("hero") or {}
 	context.hero_link = localized_path(hero.get("button_link") or "/book", lang)
 	context.services = data["services"] if data["visible"]["services"] else []
+	# Service groups: groups and ungrouped services are listed; a group's services show inside it.
+	context.top_services = [s for s in context.services if not s.get("group_ids")]
+	context.services_by_slug = {s["slug"]: s for s in context.services}
+	context.group_counts = {s["slug"]: _services_count(len(s["member_ids"]), lang) for s in context.services if s.get("is_group")}
 	context.doctors = data["doctors"]
 	context.before_after = data["before_after"]
 	doctors_by_id = {d["slug"]: d for d in data["doctors"]}
-	context.service_doctors = {s["slug"]: [doctors_by_id[i] for i in s["doctor_ids"] if i in doctors_by_id] for s in data["services"]}
+	context.service_doctors = {s["slug"]: [doctors_by_id[i] for i in (s["group_doctor_ids"] if s.get("is_group") else s["doctor_ids"])
+	                                       if i in doctors_by_id] for s in data["services"]}
 	context.stats = {
 		"services": len([s for s in context.services if s["category"] == "Dental"]),
 		"doctors": len(context.doctors),

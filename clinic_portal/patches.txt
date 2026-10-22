@@ -5,3 +5,4 @@ clinic_portal.patches.v0_2.public_website_home
 clinic_portal.patches.v0_4.setup_cms
 clinic_portal.patches.v0_5.english_content
 clinic_portal.patches.v0_6.care_navigator_setup
+clinic_portal.patches.v0_7.default_booking_service

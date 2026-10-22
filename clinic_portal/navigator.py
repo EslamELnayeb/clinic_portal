@@ -7,6 +7,13 @@ Doctor coverage source (Clinic Portal Settings → Doctor Coverage Source):
 - History: what the doctor delivered in the last year (the booking catalog, see catalog.py).
 - Curated then History (default): curated for doctors whose tables are filled in, history otherwise,
   so every provider stays bookable until the clinic fills coverage in.
+
+Website Service → Doctors narrows a category to the chosen doctors (empty = no limit). It only ever
+removes doctors: a chosen doctor must still be eligible under the rules above.
+
+A website service without Booking Items is still bookable when a default clinic service is set: it
+gets one implicit item ("cat:<Website Service>") recorded as that service, offered only by the
+doctors whose Portal Doctor Profile lists the category (never by history).
 """
 
 import frappe
@@ -22,6 +29,17 @@ CURATED, HISTORY, CURATED_THEN_HISTORY = "Curated", "History", "Curated then His
 
 def coverage_source() -> str:
 	return frappe.db.get_single_value(SETTINGS, "doctor_service_source") or CURATED_THEN_HISTORY
+
+
+def default_service() -> str | None:
+	"""Clinic service recorded for a website service that has no Booking Items (Clinic Portal Settings
+	→ Default Clinic Service for Website Services), as its canonical record. None = not set."""
+	# Read straight from Singles: works before the new field is synced (then simply "not set").
+	rows = frappe.db.sql("select value from tabSingles where doctype=%s and field='default_booking_service'", SETTINGS)
+	service = rows and rows[0][0]
+	if not service or not frappe.db.exists("Services", service):
+		return None
+	return duplicate_map().get(service, service)
 
 
 def duplicate_map() -> dict[str, str]:
@@ -49,10 +67,22 @@ def curated_coverage() -> dict[str, dict]:
 	return out
 
 
+def category_doctors() -> dict[str, set]:
+	"""{Website Service: {doctors}} for the categories limited to chosen doctors (Website Service →
+	Doctors). A category that is not listed has no limit."""
+	out: dict[str, set] = {}
+	for parent, doctor in frappe.get_all(
+		"Website Service Doctor", filters={"parenttype": "Website Service"}, fields=["parent", "doctor"], as_list=True
+	):
+		out.setdefault(parent, set()).add(doctor)
+	return out
+
+
 def eligible_doctors(category: str, service: str, *, ctx: dict | None = None) -> list[str]:
 	"""Doctors who can be booked for `service` (a clinic Services record) under `category` (Website Service)."""
 	ctx = ctx or context()
 	dups = ctx["duplicates"]
+	only = ctx["category_doctors"].get(category)  # the category's own Doctors list, if it has one
 	wanted = {service, dups.get(service, service)}
 
 	def matches(services: set) -> bool:  # a duplicate spelling counts as its canonical service
@@ -60,6 +90,8 @@ def eligible_doctors(category: str, service: str, *, ctx: dict | None = None) ->
 
 	out = []
 	for doctor in ctx["active_doctors"]:
+		if only and doctor not in only:
+			continue
 		cur = ctx["curated"].get(doctor)
 		if cur and not cur["bookable"]:
 			continue
@@ -82,6 +114,7 @@ def context() -> dict:
 		"source": coverage_source(),
 		"duplicates": duplicate_map(),
 		"curated": curated_coverage(),
+		"category_doctors": category_doctors(),
 		"history": {d: set(p.get("services") or []) for d, p in providers.items()},
 		"providers": providers,
 		"catalog_services": data.get("services", {}),
@@ -98,6 +131,7 @@ CACHE_KEY = "clinic_portal:navigator:v1"
 CACHE_TTL = 10 * 60
 GROUPS = {"dental": "خدمات الاسنان", "derma": "خدمات الجلدية"}
 CHANNEL_FLAG = {"Website": "web", "Portal": "mobile"}  # booking_channel → item/category flag
+IMPLICIT = "cat:"  # id prefix of the implicit item of a category without Booking Items
 
 
 class ItemNotAvailable(frappe.ValidationError):
@@ -127,6 +161,7 @@ def _build() -> dict:
 	providers = ctx["providers"]
 	dups = ctx["duplicates"]
 	labels = dict(frappe.get_all("Services", fields=["name", "service"], as_list=True))
+	fallback = default_service()
 	items_by_category: dict[str, list] = {}
 	for it in frappe.get_all(
 		"Website Service Booking Item",
@@ -160,6 +195,23 @@ def _build() -> dict:
 				"min_age": cint(it.min_age) or None, "max_age": cint(it.max_age) or None, "gender": it.gender or "Any",
 				"web": cint(it.show_on_website), "mobile": cint(it.show_on_mobile), "providers": doctors,
 			})
+		if not items and fallback and not items_by_category.get(c.name):
+			# No Booking Items set up: bookable as the default clinic service with the profile's doctors.
+			only = ctx["category_doctors"].get(c.name)
+			doctors = [
+				d for d in ctx["active_doctors"]
+				if d in providers and (not only or d in only)
+				and (cur := ctx["curated"].get(d)) and cur["bookable"] and c.name in cur["categories"]
+			]
+			if doctors:
+				doctors.sort(key=lambda d: (providers[d]["kind"] != catalog.DOCTOR, -cint(providers[d]["visits"])))
+				items.append({
+					"id": f"{IMPLICIT}{c.name}", "service": fallback, "label_ar": c.title_ar, "label_en": c.title_en or "",
+					"visit_kind": "Consultation", "is_default": 1, "duration": None,
+					"new_patients": 1, "returning_patients": 1, "requires_prior_visit_days": None,
+					"min_age": None, "max_age": None, "gender": "Any",
+					"web": cint(c.show_on_website), "mobile": cint(c.show_on_mobile), "providers": doctors,
+				})
 		if not items:
 			continue
 		if not any(i["is_default"] for i in items):

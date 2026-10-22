@@ -1,4 +1,10 @@
 frappe.ui.form.on("Website Service", {
+	setup(frm) {
+		// enabled doctors only, by name (content users have no read access to Doctor records)
+		frm.set_query("doctors", () => ({ query: "clinic_portal.cms.doctor_link_query" }));
+		// Grouped Services: any other service (a group cannot contain itself; nesting is refused on save)
+		frm.set_query("grouped_services", () => ({ filters: { name: ["!=", frm.doc.name || ""] } }));
+	},
 	refresh(frm) {
 		if (frm.is_new() || !frm.perm[0].write) return;
 		// Booking Items: suggestions from the services booked today whose names match the search words.

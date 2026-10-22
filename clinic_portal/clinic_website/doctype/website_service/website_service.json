@@ -1,7 +1,7 @@
 {
  "actions": [],
  "creation": "2026-09-29 12:00:00.000000",
- "modified": "2026-09-30 12:00:00.000000",
+ "modified": "2026-10-14 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "doctype": "DocType",
@@ -26,6 +26,8 @@
   "short_description_en",
   "full_description_ar",
   "full_description_en",
+  "group_section",
+  "grouped_services",
   "booking_section",
   "booking_group",
   "booking_search",
@@ -35,6 +37,7 @@
   "synonyms_en",
   "booking_items_section",
   "booking_items",
+  "doctors",
   "publish_section",
   "enabled",
   "display_order",
@@ -121,6 +124,19 @@
    "label": "Full Description (English)"
   },
   {
+   "fieldname": "group_section",
+   "fieldtype": "Section Break",
+   "label": "Service Group",
+   "description": "Optional: group other services under this one on the website."
+  },
+  {
+   "fieldname": "grouped_services",
+   "fieldtype": "Table MultiSelect",
+   "label": "Grouped Services",
+   "options": "Website Service Group Item",
+   "description": "Fill this to make the service a group: the website shows it with these services and all their doctors, and hides them as separate entries. Doctor cards keep listing each doctor's own services. Leave empty for a normal service."
+  },
+  {
    "fieldname": "booking_section",
    "fieldtype": "Section Break",
    "label": "Booking",
@@ -172,6 +188,13 @@
    "fieldtype": "Table",
    "label": "Booking Items",
    "options": "Website Service Booking Item"
+  },
+  {
+   "fieldname": "doctors",
+   "fieldtype": "Table MultiSelect",
+   "label": "Doctors",
+   "options": "Website Service Doctor",
+   "description": "Leave empty to show all available doctors. Select doctors to show only them when this service is chosen (website and mobile app)."
   },
   {
    "fieldname": "publish_section",

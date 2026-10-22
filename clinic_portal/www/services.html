@@ -6,12 +6,13 @@
 
 <section class="sec tight-top services" id="dental">
   <div class="wrap">
-    {% if services %}
-    {% set total = '%02d' % services|length %}
+    {% if top_services %}
+    {# groups and ungrouped services; a group's own services are listed inside its panel #}
+    {% set total = '%02d' % top_services|length %}
     <div class="explorer">
       <div class="list" role="tablist" aria-label="{{ t("الخدمات") }}" id="svcList">
-        {% for s in services %}
-        <button type="button" class="row" role="tab" id="sv{{ loop.index0 }}" data-slug="{{ s.slug }}" aria-controls="svcStage" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">
+        {% for s in top_services %}
+        <button type="button" class="row" role="tab" id="sv{{ loop.index0 }}" data-slug="{{ s.slug }}"{% if s.is_group %} data-members="{{ s.member_ids|join(' ') }}"{% endif %} aria-controls="svcStage" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">
           <span class="sico">{{ ico(s.icon) }}</span>
           <span class="rt">{{ s.title }}</span>
           <span class="n lat">{{ '%02d' % loop.index }}</span>
@@ -19,7 +20,7 @@
         {% endfor %}
       </div>
       <div class="stage" id="svcStage" role="tabpanel" aria-labelledby="sv0" aria-live="polite">
-        {% for s in services %}
+        {% for s in top_services %}
         {% set docs = service_doctors[s.slug] %}
         <div class="panel{% if loop.first %} on{% endif %}" {% if not loop.first %}hidden{% endif %}>
           <span class="bn lat" aria-hidden="true">{{ '%02d' % loop.index }}</span>
@@ -28,6 +29,21 @@
             <span class="big-ico" aria-hidden="true">{% if s.image %}<img src="{{ s.image }}" alt="" width="64" height="64" loading="lazy" decoding="async" />{% else %}{{ ico(s.icon) }}{% endif %}</span>
           </div>
           {% if s.full_description or s.short_description %}<p class="desc">{{ s.full_description or s.short_description }}</p>{% endif %}
+          {% if s.is_group %}
+          <div class="docs"><span class="lbl">{{ t("الخدمات ضمن هذه المجموعة") }} · {{ group_counts[s.slug] }}</span>
+            <ul class="gsvcs">
+              {% for slug in s.member_ids %}{% set m = services_by_slug[slug] %}{% set mdocs = service_doctors[slug] %}
+              <li class="gsvc" id="gsvc-{{ m.slug }}">
+                <span class="gs-ico" aria-hidden="true">{% if m.image %}<img src="{{ m.image }}" alt="" width="28" height="28" loading="lazy" decoding="async" />{% else %}{{ ico(m.icon) }}{% endif %}</span>
+                <span class="gs-body"><b>{{ m.title }}</b>
+                  {% if mdocs %}<span class="gs-docs">{% for d in mdocs %}<a href="{{ lp ~ '/doctors#dr-' ~ d.slug if pages.doctors else d.booking_url }}">{{ d.name }}</a>{% endfor %}</span>{% endif %}
+                </span>
+                <a class="gs-book" href="{{ m.booking_url }}" aria-label="{{ t("احجز") }} — {{ m.title }}">{{ t("احجز") }}<svg><use href="#i-arrow"/></svg></a>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
           {% if docs %}
           <div class="docs"><span class="lbl">{{ t("الأطباء المختصون") }}</span>
             <div class="dlist">

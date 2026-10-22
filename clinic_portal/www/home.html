@@ -68,10 +68,10 @@
       {% if "services" in nav|map(attribute="key")|list %}<a class="more-link rv" href="{{ lp }}/services">{{ t("كل الخدمات") }}<svg><use href="#i-arrow"/></svg></a>{% endif %}
     </div>
     <div class="svc-grid">
-      {% for s in services %}
+      {% for s in top_services %}
       <a class="svc-tile rv{% if s.category != 'Dental' %} derma-tile{% endif %}" href="{{ lp ~ '/services#svc-' ~ s.slug if pages.services else s.booking_url }}">
         <span class="sico">{% if s.image %}<img src="{{ s.image }}" alt="" width="32" height="32" loading="lazy" decoding="async" />{% else %}{{ ico(s.icon) }}{% endif %}</span>
-        <span class="st"><b>{{ s.title }}</b>{% if s.short_description %}<span>{{ s.short_description }}</span>{% endif %}</span>
+        <span class="st"><b>{{ s.title }}</b>{% if s.is_group %}<em class="cnt">{{ group_counts[s.slug] }}</em>{% endif %}{% if s.short_description %}<span>{{ s.short_description }}</span>{% endif %}</span>
         <svg class="go"><use href="#i-arrow"/></svg>
       </a>
       {% endfor %}

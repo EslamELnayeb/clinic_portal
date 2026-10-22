@@ -26,6 +26,7 @@ SETTINGS = "Website and Mobile Settings"
 CONTENT = "Website Content"
 CONTACT = "Contact Information"
 SERVICE = "Website Service"
+GROUP_ITEM = "Website Service Group Item"  # Website Service → Grouped Services
 DOCTOR = "Website Doctor"
 BEFORE_AFTER = "Website Before After"
 CMS_DOCTYPES = (SETTINGS, CONTENT, CONTACT, SERVICE, DOCTOR, BEFORE_AFTER)
@@ -151,6 +152,16 @@ def _homepage(c, tr, url, visible):
 	}
 
 
+def doctor_whatsapp(number=None) -> str:
+	"""WhatsApp number (digits only) for a "booking via WhatsApp only" doctor: the doctor's own number,
+	else the clinic's (Contact Information, then the legacy Clinic Portal Settings value)."""
+	return (
+		_digits(number)
+		or _digits(frappe.db.get_single_value("Contact Information", "whatsapp"))
+		or _digits(frappe.db.get_single_value("Clinic Portal Settings", "whatsapp_number"))
+	)
+
+
 def _digits(value):
 	return "".join(ch for ch in (value or "") if ch.isdigit())
 
@@ -214,9 +225,10 @@ def _services_and_doctors(tr, url, flag, visible):
 		from clinic_portal import navigator
 
 		bookable = {c["name"]: c for c in navigator.categories(channel)}
+		only_doctors = navigator.category_doctors()  # services limited to chosen doctors
 	except Exception:
 		frappe.log_error(title="Clinic Website: booking categories unavailable")
-		bookable = {}
+		bookable, only_doctors = {}, {}
 	derma = sorted((s for s in cat["services"].values() if s.get("group") == DERMA_GROUP), key=lambda s: -s["visits"])
 	services, by_name = [], {}
 	for r in svc_rows:
@@ -238,11 +250,13 @@ def _services_and_doctors(tr, url, flag, visible):
 		}
 		services.append(item)
 		by_name[r.name] = item
+	_link_groups(by_name)
 
 	doctors = []
 	if visible["doctors"] or visible["services"]:
 		doc_rows = _published(DOCTOR, flag, ["name", "slug", "full_name_ar", "full_name_en", "title_ar", "title_en",
 		                                     "specialty_ar", "specialty_en", "is_consultant", "photo", "doctor",
+		                                     "whatsapp_only", "whatsapp_number",
 		                                     "short_description_ar", "short_description_en",
 		                                     "full_description_ar", "full_description_en"])
 		doc_services = _children("Website Doctor Service", [r.name for r in doc_rows], "website_service")
@@ -252,19 +266,25 @@ def _services_and_doctors(tr, url, flag, visible):
 				i["doctor_ids"] = [slug_of_doctor[d] for d in i.pop("providers") if d in slug_of_doctor]
 		for r in doc_rows:
 			name = tr(r, "full_name")
-			bookable = bool(r.doctor and r.doctor in cat["providers"])
+			# "Booking via WhatsApp only": no online booking link anywhere, a WhatsApp link instead
+			wa = doctor_whatsapp(r.whatsapp_number) if r.whatsapp_only else None
+			wa_url = f"https://wa.me/{wa}" if wa else None
+			bookable = bool(r.doctor and r.doctor in cat["providers"]) and not r.whatsapp_only
+			# a service limited to chosen doctors (Website Service → Doctors) lists only them
+			mine = [s for s in doc_services.get(r.name, [])
+			        if s in by_name and (not only_doctors.get(s) or r.doctor in only_doctors[s])]
 			item = {
 				"id": r.slug, "slug": r.slug, "name": name, "title": tr(r, "title"), "specialty": tr(r, "specialty"),
 				"is_consultant": bool(r.is_consultant), "photo": url(r.photo) or None,
 				"initial": re.sub(r"^(د\.|dr\.?)\s*", "", name, flags=re.I)[:1],
 				"short_description": tr(r, "short_description"), "full_description": tr(r, "full_description"),
-				"bookable": bookable, "booking_url": url(_book_url(doctor=r.doctor if bookable else None)),
-				"service_ids": [by_name[s]["slug"] for s in doc_services.get(r.name, []) if s in by_name],
+				"bookable": bookable, "booking_url": wa_url or url(_book_url(doctor=r.doctor if bookable else None)),
+				"whatsapp_only": bool(r.whatsapp_only), "whatsapp_number": wa, "whatsapp_url": wa_url,
+				"service_ids": [by_name[s]["slug"] for s in mine],
 			}
 			doctors.append(item)
-			for s in doc_services.get(r.name, []):
-				if s in by_name:
-					by_name[s]["doctor_ids"].append(r.slug)
+			for s in mine:
+				by_name[s]["doctor_ids"].append(r.slug)
 	for s in services:
 		for i in s["booking_items"]:
 			i.pop("providers", None)  # internal Doctor IDs; website doctors are in doctor_ids
@@ -274,7 +294,30 @@ def _services_and_doctors(tr, url, flag, visible):
 			s["doctor_ids"] = []
 	if not visible["services"]:
 		services = [dict(s, doctor_ids=[]) for s in services] if visible["before_after"] else []
+	by_slug = {s["slug"]: s for s in services}
+	for s in services:  # a group's doctors: its own and its services', each doctor once
+		ids = s["doctor_ids"] + [i for m in s["member_ids"] if m in by_slug for i in by_slug[m]["doctor_ids"]]
+		s["group_doctor_ids"] = list(dict.fromkeys(ids)) if s["is_group"] else []
 	return services, doctors
+
+
+def _link_groups(by_name):
+	"""Service groups (Website Service → Grouped Services), published services only.
+
+	A group keeps every field of a normal service and adds `member_ids`; its services stay ordinary
+	services (doctor cards, booking) and carry `group_ids`. The website lists groups and ungrouped
+	services, and shows a group's services inside it. One level: a member that is a group is ignored."""
+	members: dict[str, list] = {}
+	if by_name and frappe.db.table_exists(GROUP_ITEM):
+		for parent, child in frappe.get_all(GROUP_ITEM, filters={"parenttype": SERVICE, "parent": ("in", list(by_name))},
+		                                    fields=["parent", "website_service"], order_by="idx asc", as_list=True):
+			if child in by_name and child != parent and child not in members.setdefault(parent, []):
+				members[parent].append(child)
+	members = {g: [m for m in ms if not members.get(m)] for g, ms in members.items()}
+	for name, item in by_name.items():
+		item["member_ids"] = [by_name[m]["slug"] for m in members.get(name, [])]
+		item["is_group"] = bool(item["member_ids"])
+		item["group_ids"] = [by_name[g]["slug"] for g in by_name if name in members.get(g, [])]
 
 
 def _children(doctype, parents, field):
@@ -389,17 +432,30 @@ def is_content_user(user=None):
 
 @frappe.whitelist()
 def doctor_options(txt: str | None = None, **kwargs):
-	"""Search for Website Doctor → Clinic Doctor. Content users pick a clinic Doctor without read
-	access to Doctor records (and without changing Doctor's permissions): only id + name are returned."""
-	if not is_content_user():
+	"""Search for Website Doctor → Clinic Doctor and Website Service → Doctors. Content users pick a
+	clinic Doctor without read access to Doctor records (and without changing Doctor's permissions):
+	only id + name are returned."""
+	return [{"value": r.name, "label": f"{doctor_label(r)} · {r.name}"} for r in _search_doctors(txt)]
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def doctor_link_query(doctype, txt, searchfield, start, page_len, filters, **kwargs):
+	"""The same search for a Link / Table MultiSelect field (Website Service → Doctors): link searches
+	pass (doctype, txt, searchfield, start, page_len, filters) and expect (value, description) rows."""
+	return [(r.name, doctor_label(r)) for r in _search_doctors(txt, start=start, limit=page_len)]
+
+
+def _search_doctors(txt=None, start=0, limit=20):
+	if not (is_content_user() or frappe.has_permission("Doctor", "read")):
 		raise frappe.PermissionError
 	like = f"%{(txt or '').strip()}%"
-	rows = frappe.get_all(
+	return frappe.get_all(
 		"Doctor", filters={"disabled": 0},
 		or_filters={"name": ("like", like), "first_name": ("like", like), "last_name": ("like", like)},
-		fields=["name", "first_name", "last_name"], order_by="first_name asc", limit=20,
+		fields=["name", "first_name", "last_name"], order_by="first_name asc",
+		limit_start=frappe.utils.cint(start), limit=frappe.utils.cint(limit) or 20,
 	)
-	return [{"value": r.name, "label": f"{doctor_label(r)} · {r.name}"} for r in rows]
 
 
 def doctor_label(row) -> str:

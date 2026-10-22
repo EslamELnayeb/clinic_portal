@@ -76,18 +76,28 @@ def get_rows() -> list[dict]:
 		if defaults != 1:
 			add(WARNING, "Default item", SERVICE, c.name, c.title_ar,
 			    f"{defaults} enabled items are marked default; exactly one is needed.")
+		only = ctx["category_doctors"].get(c.name, set())  # the category's own Doctors list
+		bookable_doctors = set()
 		for it in enabled_items:
 			label = it.label_ar or _clean_label(service_labels.get(it.service))
 			covered_services.add(dups.get(it.service, it.service))
-			if not navigator.eligible_doctors(c.name, it.service, ctx=ctx):
+			eligible = navigator.eligible_doctors(c.name, it.service, ctx=ctx)
+			bookable_doctors.update(eligible)
+			if not eligible:
 				add(PROBLEM, "Item without doctor", SERVICE, c.name, f"{c.title_ar} → {label}",
-				    f"No doctor is eligible for {it.service} under the current source ({ctx['source']}).")
+				    f"No doctor is eligible for {it.service} under the current source ({ctx['source']})"
+				    + (" among the doctors selected in this category's Doctors field." if only else "."))
 			if it.service in dups:
 				add(WARNING, "Item uses duplicate service", SERVICE, c.name, f"{c.title_ar} → {label}",
 				    f"{it.service} is a duplicate; use the canonical {dups[it.service]} ({service_labels.get(dups[it.service])}).")
 			if it.service not in used_last_year:
 				add(WARNING, "Service not booked in a year", SERVICE, c.name, f"{c.title_ar} → {label}",
 				    f"{it.service} had no appointment in the last 365 days (retired?). Services has no disabled flag to check.")
+
+		for doctor in sorted(only - bookable_doctors):
+			add(WARNING, "Selected doctor not bookable", SERVICE, c.name, c.title_ar,
+			    f"{doctor} is selected in Doctors but is not eligible for any of this category's Booking Items, "
+			    "so patients will not see them. Check the doctor's coverage, schedule and Portal Doctor Profile.")
 
 	# --- reason tree -----------------------------------------------------------------------
 	reasons = frappe.get_all(REASON, fields=["name", "label_ar", "action", "is_group", "enabled", "review_status",

@@ -22,6 +22,7 @@
   "guided_section",
   "guided_booking_enabled",
   "doctor_service_source",
+  "default_booking_service",
   "unsure_fallback_service",
   "guided_col",
   "emergency_text_ar",
@@ -152,6 +153,13 @@
    "options": "Curated then History\nCurated\nHistory",
    "default": "Curated then History",
    "description": "Curated: only the categories/services set on each Portal Doctor Profile. History: learned from the last year of appointments. Curated then History: curated where filled in, history otherwise."
+  },
+  {
+   "fieldname": "default_booking_service",
+   "fieldtype": "Link",
+   "label": "Default Clinic Service for Website Services",
+   "options": "Services",
+   "description": "A website service without Booking Items is booked as this clinic service (e.g. a consultation) with the doctors whose Portal Doctor Profile covers it; the chosen website service is saved on the appointment. Empty: such services cannot be booked online."
   },
   {
    "fieldname": "unsure_fallback_service",
@@ -289,7 +297,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-09-30 12:00:00.000000",
+ "modified": "2026-10-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Clinic Portal",
  "name": "Clinic Portal Settings",

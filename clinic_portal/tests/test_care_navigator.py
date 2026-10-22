@@ -101,3 +101,74 @@ class TestCoverage(FrappeTestCase):
 		self.assertNotIn(doctor, navigator.eligible_doctors("_none", service, ctx=ctx))
 		ctx["curated"][doctor]["categories"] = {"_cat"}
 		self.assertIn(doctor, navigator.eligible_doctors("_cat", "_any", ctx=ctx))
+
+	def test_only_website_doctors_are_offered(self):
+		"""Doctors in the booking catalog are the published Website Doctors; rooms/devices are not filtered."""
+		from clinic_portal import catalog
+
+		providers = catalog._build()["providers"]
+		published = catalog.published_doctors()
+		doctors = {d for d, p in providers.items() if p["kind"] == catalog.DOCTOR}
+		self.assertTrue(doctors <= published)
+		with patch.object(catalog, "published_doctors", return_value=set()):
+			hidden = catalog._build()["providers"]
+		self.assertFalse([p for p in hidden.values() if p["kind"] == catalog.DOCTOR])
+		self.assertEqual({d for d in providers if d not in doctors}, set(hidden))
+
+	def _curated_app(self):
+		"""Catalog + categories as the app gets them with a default clinic service and source = Curated."""
+		from clinic_portal import catalog
+
+		service = frappe.db.get_value("Services", {}, "name")
+		with patch.object(navigator, "default_service", return_value=service), \
+				patch.object(navigator, "coverage_source", return_value=navigator.CURATED):
+			cat = catalog._build()
+			with patch.object(catalog, "get_catalog", return_value=cat):
+				return service, cat, navigator._build()["categories"]
+
+	def test_category_without_items_uses_profile_doctors(self):
+		"""A website service without Booking Items is booked as the default clinic service, by exactly
+		the doctors whose Portal Doctor Profile lists it."""
+		service, cat, categories = self._curated_app()
+		curated = navigator.curated_coverage()
+		only = navigator.category_doctors()
+		implicit = [(c, i) for c in categories for i in c["items"] if i["id"].startswith(navigator.IMPLICIT)]
+		for c, item in implicit:
+			self.assertEqual(item["service"], service)
+			expected = {
+				d for d, cur in curated.items()
+				if cur["bookable"] and c["name"] in cur["categories"] and d in cat["providers"]
+				and (not only.get(c["name"]) or d in only[c["name"]])
+			}
+			self.assertEqual(set(item["providers"]), expected)
+		if not implicit:
+			return
+		c, item = implicit[0]
+		with patch.object(navigator, "get_data", return_value={"categories": categories}):
+			navigator.resolve_item(item["id"], service=service, doctor=item["providers"][0])
+			self.assertRaises(navigator.ItemNotAvailable, navigator.resolve_item, item["id"], doctor="_not_covering")
+
+	def test_curated_app_has_no_rooms_derma_or_private_photos(self):
+		from clinic_portal import catalog, cms
+
+		_service, cat, _categories = self._curated_app()
+		curated = {d for d, cur in navigator.curated_coverage().items() if cur["categories"] or cur["services"]}
+		self.assertTrue(set(cat["providers"]) <= curated)  # nobody is offered from appointment history
+		if not frappe.db.exists("Website Service", {"enabled": 1, "booking_group": "derma"}):
+			self.assertFalse([s for s in cat["services"].values() if s["group"] == cms.DERMA_GROUP])
+		self.assertFalse([p for p in cat["providers"].values() if (p["photo"] or "").startswith("/private/")])
+
+	def test_category_doctors_limit(self):
+		"""Website Service → Doctors: empty = every eligible doctor, filled = only the chosen ones."""
+		ctx = navigator.context()
+		doctor, provider = next(iter(ctx["providers"].items()))
+		service = provider["services"][0]
+		ctx["source"] = navigator.HISTORY
+		ctx["curated"].pop(doctor, None)
+		ctx["category_doctors"] = {}
+		self.assertIn(doctor, navigator.eligible_doctors("_cat", service, ctx=ctx))
+		ctx["category_doctors"] = {"_cat": {"_someone_else"}}
+		self.assertNotIn(doctor, navigator.eligible_doctors("_cat", service, ctx=ctx))
+		self.assertIn(doctor, navigator.eligible_doctors("_other", service, ctx=ctx))  # other categories unaffected
+		ctx["category_doctors"]["_cat"].add(doctor)
+		self.assertEqual(navigator.eligible_doctors("_cat", service, ctx=ctx), [doctor])

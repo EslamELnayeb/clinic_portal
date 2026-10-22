@@ -1,7 +1,7 @@
 {
  "actions": [],
  "creation": "2026-09-29 12:00:00.000000",
- "modified": "2026-09-29 14:00:00.000000",
+ "modified": "2026-10-14 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "doctype": "DocType",
@@ -35,6 +35,10 @@
   "full_description_en",
   "services_section",
   "services",
+  "booking_section",
+  "whatsapp_only",
+  "booking_col",
+  "whatsapp_number",
   "publish_section",
   "enabled",
   "display_order",
@@ -164,6 +168,29 @@
    "fieldtype": "Table MultiSelect",
    "label": "Services",
    "options": "Website Doctor Service"
+  },
+  {
+   "fieldname": "booking_section",
+   "fieldtype": "Section Break",
+   "label": "Online Booking"
+  },
+  {
+   "fieldname": "whatsapp_only",
+   "fieldtype": "Check",
+   "label": "Booking via WhatsApp only",
+   "default": "0",
+   "description": "No online appointments for this doctor: the website and the mobile app show a WhatsApp button instead of the booking button and time slots."
+  },
+  {
+   "fieldname": "booking_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "whatsapp_number",
+   "fieldtype": "Data",
+   "label": "WhatsApp number",
+   "depends_on": "eval:doc.whatsapp_only",
+   "description": "International format without + or spaces, e.g. 966535222751. Leave empty to use the clinic's WhatsApp number."
   },
   {
    "fieldname": "publish_section",

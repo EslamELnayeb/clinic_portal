@@ -25,7 +25,7 @@
         <span class="badge-pill">{{ t('portal') }}</span>
         <h1 class="mt-3 text-3xl font-extrabold"><span class="grad-text">{{ t('nav.book') }}</span></h1>
       </div>
-      <span v-if="booking.step === 2 && connected" class="chip gap-1.5 bg-emerald-100 text-emerald-800">
+      <span v-if="booking.step === 2 && connected && !waDoctor" class="chip gap-1.5 bg-emerald-100 text-emerald-800">
         <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500" aria-hidden="true"></span>{{ t('live') }}
       </span>
     </div>
@@ -44,7 +44,7 @@
     <div v-else-if="!bookingEnabled" class="card">
       <StateBlock icon="calendar" tone="warning" :title="t('booking_closed_title')" :text="t('booking_closed_text')"><ContactButtons /></StateBlock>
     </div>
-    <div v-else-if="!catalog.groups.length" class="card">
+    <div v-else-if="!groups.length && !groupCategories.length" class="card">
       <StateBlock icon="calendar" :title="t('empty_services_title')" :text="t('empty_services_text')"><ContactButtons /></StateBlock>
     </div>
 
@@ -61,8 +61,18 @@
         <span v-else-if="booking.provider" class="chip-btn"><Icon name="stethoscope" :size="16" />{{ providerName(booking.provider) }}</span>
       </div>
 
+      <!-- Doctor booked via WhatsApp only (Website Doctor): no services, dates or slots, a WhatsApp button instead -->
+      <div v-if="waDoctor" class="card mt-6">
+        <StateBlock icon="message" tone="warning" :title="t('wa_only_title')" :text="t('wa_only_text', providerName(waDoctor))">
+          <UiButton v-if="waNumber" icon="message" :href="`https://wa.me/${waNumber}`" target="_blank" rel="noopener">
+            {{ t('wa_only_button') }} <bdi dir="ltr">{{ waNumber }}</bdi>
+          </UiButton>
+          <UiButton v-if="!booking.reschedule" variant="secondary" @click="leaveWaDoctor">{{ t('wa_only_other') }}</UiButton>
+        </StateBlock>
+      </div>
+
       <!-- 0 · Service -->
-      <div v-if="booking.step === 0" class="mt-6">
+      <div v-else-if="booking.step === 0" class="mt-6">
         <h2 class="text-xl font-bold">{{ t('choose_service') }}</h2>
         <div class="relative mt-4">
           <Icon name="search" class="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
@@ -72,19 +82,21 @@
           <span class="chip-btn"><Icon name="stethoscope" :size="16" />{{ t('doctor_services', providerName(preferred)) }}</span>
           <button class="chip-btn text-brand-700" @click="preferDoctor = null"><Icon name="x" :size="16" />{{ t('all_doctors') }}</button>
         </div>
-        <div v-if="!query && !preferred && catalog.groups.length > 1" class="mt-4 inline-flex w-full rounded-2xl bg-line/50 p-1 sm:w-auto" role="tablist">
-          <button v-for="(g, i) in catalog.groups" :key="g.group" role="tab" :aria-selected="groupIndex === i"
+        <div v-if="!query && !preferred && groups.length > 1" class="mt-4 inline-flex w-full rounded-2xl bg-line/50 p-1 sm:w-auto" role="tablist">
+          <button v-for="(g, i) in groups" :key="g.group" role="tab" :aria-selected="groupIndex === i"
             class="min-h-[44px] flex-1 rounded-xl px-4 font-bold transition sm:flex-none"
             :class="groupIndex === i ? 'bg-surface text-brand-700 shadow-sm' : 'text-muted'" @click="groupIndex = i">
             {{ groupLabel(g.group) }}
           </button>
         </div>
 
-        <!-- Care Navigator: service categories (Booking Items set up by the clinic) -->
-        <template v-if="!query && !preferred && groupCategories.length">
-          <h3 class="mb-2 mt-5 text-sm font-bold text-muted">{{ t('categories') }}</h3>
+        <!-- The clinic's services as published on the website (Website Service → Booking Items),
+             each offered only by the doctors who cover it -->
+        <template v-if="shownCategories.length">
+          <h3 v-if="visibleServices.length" class="mb-2 mt-5 text-sm font-bold text-muted">{{ t('categories') }}</h3>
+          <div v-else class="mt-5"></div>
           <div v-if="!openCategory" class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('categories')">
-            <ChoiceCard v-for="c in groupCategories" :key="c.name" :title="catTitle(c)"
+            <ChoiceCard v-for="c in shownCategories" :key="c.name" :title="catTitle(c)"
               :subtitle="c.items.length > 1 ? t('visit_types', c.items.length) : ''"
               :selected="booking.item?.category === c.name" @click="chooseCategory(c)" />
           </div>
@@ -99,7 +111,7 @@
           </div>
         </template>
 
-        <template v-if="!openCategory">
+        <template v-if="!openCategory && visibleServices.length">
           <template v-if="!query && !preferred && popular.length">
             <h3 class="mb-2 mt-5 text-sm font-bold text-muted">{{ t('popular') }}</h3>
             <div class="flex flex-wrap gap-2">
@@ -108,15 +120,16 @@
             <h3 class="mb-2 mt-6 text-sm font-bold text-muted">{{ t('all_services') }}</h3>
           </template>
           <div v-else class="mt-5"></div>
-          <div v-if="visibleServices.length" class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('choose_service')">
+          <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('choose_service')">
             <ChoiceCard v-for="s in shownServices" :key="s.name" :title="s.label" :selected="booking.service?.name === s.name"
               @click="chooseService(s)" />
           </div>
-          <StateBlock v-else icon="search" :title="t('no_results', query)" />
           <UiButton v-if="shownServices.length < visibleServices.length" variant="secondary" block class="mt-3" @click="showAll = true">
             {{ t('show_all', visibleServices.length) }}
           </UiButton>
         </template>
+        <StateBlock v-else-if="!openCategory && !shownCategories.length" icon="search"
+          :title="query.trim() ? t('no_results', query) : t('empty_services_title')" />
       </div>
 
       <!-- 1 · Provider -->
@@ -124,9 +137,9 @@
         <h2 class="text-xl font-bold">{{ t('choose_provider') }}</h2>
         <div class="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" :aria-label="t('choose_provider')">
           <ChoiceCard v-for="p in serviceProviders" :key="p.doctor" :title="providerName(p)"
-            :subtitle="providerSubtitle(p)" :selected="booking.provider?.doctor === p.doctor" @click="booking.setProvider(p)">
+            :subtitle="p.whatsapp_only ? t('wa_only_badge') : providerSubtitle(p)" :selected="booking.provider?.doctor === p.doctor" @click="booking.setProvider(p)">
             <template #leading>
-              <Avatar :name="p.name_en || p.name_ar" :src="p.photo" :icon="p.kind === 'Doctor' ? null : 'sparkles'" />
+              <Avatar :name="p.name_en || p.name_ar" :src="p.photo" :size="64" :icon="p.kind === 'Doctor' ? null : 'sparkles'" />
             </template>
           </ChoiceCard>
         </div>
@@ -217,7 +230,7 @@
         </div>
       </div>
 
-      <div v-if="booking.step > 0 && booking.step < 3 && !booking.reschedule" class="mt-6">
+      <div v-if="booking.step > 0 && booking.step < 3 && !booking.reschedule && !waDoctor" class="mt-6">
         <UiButton variant="ghost" icon="chevron-left" @click="goTo(booking.step - 1 - (booking.step === 2 && booking.autoProvider ? 1 : 0))">{{ t('back') }}</UiButton>
       </div>
     </template>
@@ -227,7 +240,7 @@
 <script setup>
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { call } from '@/api'
+import { call, getBoot } from '@/api'
 import { connected, onRealtime } from '@/socket'
 import { useBooking } from '@/stores/booking'
 import { useSession } from '@/stores/session'
@@ -279,13 +292,19 @@ async function loadCatalog() {
   }
 }
 
-const GROUP_LABELS = { 'خدمات الاسنان': { ar: 'الأسنان', en: 'Dental' }, 'خدمات الجلدية': { ar: 'الجلدية والليزر', en: 'Skin & laser' } }
+const GROUP_LABELS = { 'خدمات الاسنان': { ar: 'الأسنان', en: 'Dental' } }
 const groupLabel = (g) => GROUP_LABELS[g]?.[lang.value] || g || '—'
 const groupIndex = ref(0)
 const query = ref('')
 const norm = (s) => (s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, '')
-const allServices = computed(() => catalog.value.groups.flatMap((g) => g.services))
-// Deep links from the public website: /portal/book?q=<search>&group=dental|derma&doctor=<Doctor>
+// Plain clinic services. The default service only stands behind the website services (categories),
+// so it is not listed on its own.
+const groups = computed(() =>
+  catalog.value.groups
+    .map((g) => ({ ...g, services: g.services.filter((s) => s.name !== catalog.value.default_service) }))
+    .filter((g) => g.services.length))
+const allServices = computed(() => groups.value.flatMap((g) => g.services))
+// Deep links from the public website: /portal/book?q=<search>&group=dental&doctor=<Doctor>
 const route = useRoute()
 const router = useRouter()
 const preferDoctor = ref(null)
@@ -297,8 +316,8 @@ function applyDeepLink() {
   router.replace({ name: 'book' }) // apply once; a reload keeps the wizard's own saved progress
   if (booking.reschedule) return
   booking.reset()
-  const groupName = { dental: 'خدمات الاسنان', derma: 'خدمات الجلدية' }[group]
-  const gi = catalog.value.groups.findIndex((g) => g.group === groupName)
+  const groupName = { dental: 'خدمات الاسنان' }[group]
+  const gi = groups.value.findIndex((g) => g.group === groupName)
   if (gi >= 0) groupIndex.value = gi
   if (doctor && catalog.value.providers[doctor]) preferDoctor.value = String(doctor)
   const found = item && findItem(String(item))
@@ -307,20 +326,45 @@ function applyDeepLink() {
     chooseItem(found.category, found.item, ch === 'web' ? 'Website' : 'Portal')
     return
   }
-  if (q) query.value = String(q).slice(0, 60) // no (longer a) Booking Item: fall back to the search
+  // no (longer a) Booking Item: fall back to the search, unless it would find nothing
+  if (q && matches(String(q).slice(0, 60))) query.value = String(q).slice(0, 60)
 }
 
 // --- categories (Website Service → Booking Items) --------------------------------------
 const pick = (o, base) => (lang.value === 'en' && o[`${base}_en`]) || o[`${base}_ar`]
-const catTitle = (c) => pick(c, 'title')
+const catTitle = (c) => (pick(c, 'title') || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim()
 const itemLabel = (i) => pick(i, 'label')
 const groupCategories = computed(() => {
-  const group = catalog.value.groups[groupIndex.value]?.group
+  const group = groups.value[groupIndex.value]?.group
   return (catalog.value.categories || [])
-    .filter((c) => c.mobile && (!c.group || c.group === group || catalog.value.groups.length < 2))
+    .filter((c) => c.mobile && (!c.group || c.group === group || groups.value.length < 2))
     .map((c) => ({ ...c, items: c.items.filter((i) => i.mobile) }))
     .filter((c) => c.items.length)
 })
+const mobileCategories = computed(() =>
+  (catalog.value.categories || [])
+    .filter((c) => c.mobile)
+    .map((c) => ({ ...c, items: c.items.filter((i) => i.mobile) }))
+    .filter((c) => c.items.length))
+const categoryHits = (list, q) =>
+  list.filter((c) => [c.title_ar, c.title_en, ...c.items.flatMap((i) => [i.label_ar, i.label_en])].some((x) => norm(x).includes(q)))
+// What the service step lists: the open tab's categories; a search looks in all of them; a "book with
+// this doctor" link keeps only what that doctor covers.
+const shownCategories = computed(() => {
+  const q = norm(query.value.trim())
+  if (preferred.value) {
+    const mine = mobileCategories.value
+      .map((c) => ({ ...c, items: c.items.filter((i) => i.providers.includes(preferred.value.doctor)) }))
+      .filter((c) => c.items.length)
+    const hits = q ? categoryHits(mine, q) : mine
+    return hits.length ? hits : mine // doctor doesn't offer the searched service → show all of theirs
+  }
+  return q ? categoryHits(mobileCategories.value, q) : groupCategories.value
+})
+const matches = (text) => {
+  const q = norm(text.trim())
+  return !!q && (categoryHits(mobileCategories.value, q).length > 0 || allServices.value.some((s) => norm(s.label).includes(q)))
+}
 function findItem(id) {
   for (const category of catalog.value.categories || []) {
     const item = category.items.find((i) => i.id === id)
@@ -354,12 +398,12 @@ const visibleServices = computed(() => {
     return hits.length ? hits : mine // doctor doesn't offer the searched service → show all of theirs
   }
   if (q) return allServices.value.filter((s) => norm(s.label).includes(q))
-  return catalog.value.groups[groupIndex.value]?.services || []
+  return groups.value[groupIndex.value]?.services || []
 })
 const showAll = ref(false)
 watch([groupIndex, query], () => (showAll.value = false))
 const shownServices = computed(() => (showAll.value || query.value.trim() ? visibleServices.value : visibleServices.value.slice(0, 12)))
-const popular = computed(() => (catalog.value.groups[groupIndex.value]?.services || []).filter((s) => s.popular))
+const popular = computed(() => (groups.value[groupIndex.value]?.services || []).filter((s) => s.popular))
 
 function chooseService(s) {
   const providers = s.providers.map((d) => catalog.value.providers[d]).filter(Boolean)
@@ -376,6 +420,18 @@ const serviceProviders = computed(() => {
   const s = allServices.value.find((x) => x.name === booking.service?.name)
   return (s?.providers || []).map((d) => catalog.value.providers[d]).filter(Boolean)
 })
+// "Booking via WhatsApp only" doctor: chosen in the wizard, the only one offering the service, or
+// opened by a "book with this doctor" link. Always read from the fresh catalog, not the saved choice.
+const waDoctor = computed(() => {
+  const chosen = booking.provider && (catalog.value.providers[booking.provider.doctor] || booking.provider)
+  if (chosen?.whatsapp_only) return chosen
+  return booking.step === 0 && preferred.value?.whatsapp_only ? preferred.value : null
+})
+const waNumber = computed(() => waDoctor.value?.whatsapp_number || getBoot()?.clinic?.whatsapp || '')
+function leaveWaDoctor() {
+  preferDoctor.value = null
+  if (booking.provider) booking.goTo(booking.autoProvider ? 0 : 1)
+}
 const providerName = (p) => (p ? (lang.value === 'ar' ? p.name_ar : p.name_en || p.name_ar) : '')
 const providerSubtitle = (p) =>
   [lang.value === 'ar' ? p.title_ar : p.title_en || p.title_ar, p.kind === 'Doctor' ? t('kind_doctor') : t('kind_resource'), t('minutes', p.slot_minutes)]
@@ -387,6 +443,7 @@ const canLoadMore = computed(() => dates.windowEnd && dates.cursor && addDaysISO
 const dateStrip = computed(() => dates.list)
 
 async function loadDates(append = false) {
+  if (waDoctor.value) return // booked via WhatsApp only: nothing to load
   dates.loading = true
   dates.error = null
   const from = append ? addDaysISO(dates.cursor, 14) : todayISO()
@@ -420,7 +477,7 @@ const loadMore = () => loadDates(true)
 const slots = reactive({ data: null, loading: false, error: null })
 const announce = ref('')
 async function loadSlots() {
-  if (!booking.date || !booking.provider) return
+  if (!booking.date || !booking.provider || waDoctor.value) return
   slots.loading = true
   slots.error = null
   try {

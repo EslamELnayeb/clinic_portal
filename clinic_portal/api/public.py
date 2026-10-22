@@ -10,6 +10,7 @@ from clinic_portal.clinic_portal.doctype.clinic_portal_settings.clinic_portal_se
 
 PUBLIC_PROVIDER_FIELDS = (
 	"doctor", "kind", "name_ar", "name_en", "title_ar", "title_en", "bio_ar", "bio_en", "photo", "service_group", "slot_minutes",
+	"whatsapp_only", "whatsapp_number",
 )
 
 
@@ -35,6 +36,8 @@ def get_booking_catalog(channel: str | None = None):
 		"groups": [{"group": g, "services": sv} for g, sv in groups.items()],
 		"providers": {d: _public_provider(p) for d, p in cat["providers"].items()},
 		"categories": navigator.categories(channel),
+		# booked through its categories: clients leave it out of the plain service list
+		"default_service": navigator.default_service(),
 		"booking_enabled": bool(cint(get_settings().enable_booking)),
 	}
 

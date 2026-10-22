@@ -45,6 +45,12 @@ def get_bookable_provider(doctor: str) -> dict:
 	return provider
 
 
+def assert_online_booking(provider: dict):
+	"""A "Booking via WhatsApp only" doctor (Website Doctor) cannot be booked or rescheduled online."""
+	if provider.get("whatsapp_only"):
+		frappe.throw(_("This doctor accepts bookings via WhatsApp only."), BookingNotAllowed)
+
+
 def check_service(provider: dict, service: str | None):
 	# A duplicate spelling counts as its canonical record (Clinic Portal Settings → Duplicates).
 	if service and service not in provider["services"] and catalog.canonical_service(service) not in provider["services"]:
@@ -121,6 +127,8 @@ def compute_free_slots(
 	first_day, last_day = booking_window(settings)
 	grid = provider["slot_minutes"]
 	duration = cint(duration) or grid
+	if provider.get("whatsapp_only"):
+		return [], duration  # booked via WhatsApp only: never any online slots
 	if date < first_day or date > last_day:
 		return [], duration
 
@@ -177,6 +185,7 @@ def _assert_no_conflict_locked(doctor, date, start: int, end: int, exclude: str 
 
 
 def _requested_slot(doctor, date, time: str, service=None, exclude_appointment=None, duration=None):
+	assert_online_booking(get_bookable_provider(doctor))
 	slots, duration = compute_free_slots(doctor, date, service, exclude_appointment, duration)
 	wanted = fmt(to_minutes(time))
 	if wanted not in {s["time"] for s in slots}:

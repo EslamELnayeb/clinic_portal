@@ -100,3 +100,39 @@ class TestCuratedCoverage(FrappeTestCase):
 		self.assertEqual(set(catalog._build()["providers"][doctor]["services"]), set(providers[doctor]["services"]))
 		frappe.db.set_single_value("Clinic Portal Settings", "doctor_service_source", navigator.CURATED)
 		self.assertEqual(list(catalog._build()["providers"]), [doctor])
+
+
+class TestWhatsAppOnly(FrappeTestCase):
+	"""Website Doctor → "Booking via WhatsApp only": listed, but no online slots and no online booking."""
+
+	def provider(self, **extra):
+		return patch.object(booking, "get_bookable_provider", return_value={**PROVIDER, **extra})
+
+	def test_no_slots(self):
+		date = frappe.utils.add_days(frappe.utils.nowdate(), 2)
+		with patch.object(booking, "_schedule", return_value=SCHEDULE), patch.object(booking, "_time_off", return_value=[]):
+			with self.provider():
+				self.assertTrue(booking.compute_free_slots("DOC-X", date, "SVC-A")[0])
+			with self.provider(whatsapp_only=True, whatsapp_number="966500000000"):
+				self.assertEqual(booking.compute_free_slots("DOC-X", date, "SVC-A")[0], [])
+
+	def test_booking_and_reschedule_rejected(self):
+		date = frappe.utils.add_days(frappe.utils.nowdate(), 2)
+		with self.provider(whatsapp_only=True):
+			self.assertRaises(booking.BookingNotAllowed, booking._requested_slot, "DOC-X", date, "16:00", "SVC-A")
+
+	def test_number_falls_back_to_clinic(self):
+		from clinic_portal import cms
+
+		self.assertEqual(cms.doctor_whatsapp("+966 50 000 0000"), "966500000000")
+		self.assertEqual(cms.doctor_whatsapp(None), cms.doctor_whatsapp(""))
+
+	def test_private_photo_is_skipped(self):
+		self.assertEqual(catalog._public_photo("/private/files/a.jpg", None, "/files/b.jpg"), "/files/b.jpg")
+		self.assertIsNone(catalog._public_photo("/private/files/a.jpg", None))
+
+	def test_doctors_field_link_query(self):
+		from frappe.desk.search import search_link
+
+		rows = search_link("Doctor", "", query="clinic_portal.cms.doctor_link_query")
+		self.assertTrue(rows and all("value" in r and "description" in r for r in rows))

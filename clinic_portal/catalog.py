@@ -4,10 +4,20 @@ Default (no setup needed): learned from the last LOOKBACK_DAYS of Client Appoint
 offers a service it delivered at least MIN_VISITS times — limited to enabled Doctor records that
 have a Physician Schedule.
 
+Doctors: Website Doctor (Website & Mobile CMS) decides which doctors are shown. A provider of kind
+Doctor is offered only if an enabled Website Doctor with "Show on Mobile App" links to it; adding,
+enabling, disabling or deleting a Website Doctor rebuilds the catalog. Rooms and devices are not
+doctors and are not affected.
+
 Portal Doctor Profile overrides per provider: `is_bookable = 0` hides it; its coverage (Service
 Categories Covered → their Booking Items, plus Specific Clinic Services) replaces the learned list,
 depending on Clinic Portal Settings → Doctor Coverage Source (see navigator.py); display names,
-title, photo and provider type come from the profile.
+title, photo and provider type come from the profile. A category without Booking Items counts as the
+default clinic service (Clinic Portal Settings → Default Clinic Service for Website Services).
+
+"Booking via WhatsApp only" (Website Doctor): the doctor stays listed but has no online slots and
+cannot be booked online (booking.py); `whatsapp_only` / `whatsapp_number` tell the app to show a
+WhatsApp button instead.
 
 Duplicate clinic services: the canonical record chosen in Clinic Portal Settings stands for its
 duplicates (remaining same-name variants: the busiest wins). `duplicates` maps each one.
@@ -162,11 +172,14 @@ def _build() -> dict:
 	source = navigator.coverage_source()
 	if source != navigator.HISTORY:
 		category_services = _category_services()
+		category_doctors = navigator.category_doctors()
 		curated_doctors = set()
 		for doctor, profile in profiles.items():
 			curated = {r.service for r in profile.services}
 			for row in profile.get("website_services") or []:
-				curated |= category_services.get(row.website_service, set())
+				only = category_doctors.get(row.website_service)  # the category's own Doctors list
+				if not only or doctor in only:
+					curated |= category_services.get(row.website_service, set())
 			if curated and doctor in by_name:
 				curated_doctors.add(doctor)
 				offered[doctor] = {s: offered.get(doctor, {}).get(s, 0) for s in curated}
@@ -191,6 +204,8 @@ def _build() -> dict:
 	# Photo fallback: the published photo from the Website & Mobile CMS (uploaded once, used everywhere).
 	cms_photos = dict(frappe.get_all("Website Doctor", filters={"enabled": 1, "doctor": ("is", "set"), "photo": ("is", "set")},
 	                                 fields=["doctor", "photo"], as_list=True)) if frappe.db.table_exists("Website Doctor") else {}
+	published = published_doctors()
+	whatsapp = whatsapp_only_doctors()
 
 	providers, services = {}, {}
 	for doctor, per_service in offered.items():
@@ -203,6 +218,8 @@ def _build() -> dict:
 			continue
 		clean = _clean_name(d.first_name, d.last_name)
 		kind = (profile and profile.get("provider_type")) or (DOCTOR if _is_doctor_name(d.first_name) else RESOURCE)
+		if kind == DOCTOR and doctor not in published:
+			continue  # not a published Website Doctor: not shown in the app, not bookable online
 		groups = [services_meta[s].service_group for s in per_service]
 		providers[doctor] = {
 			"doctor": doctor,
@@ -213,12 +230,14 @@ def _build() -> dict:
 			"title_en": profile and profile.title_en,
 			"bio_ar": profile and profile.bio_ar,
 			"bio_en": profile and profile.bio_en,
-			"photo": (profile and profile.photo) or cms_photos.get(doctor) or d.image,
+			"photo": _public_photo(profile and profile.photo, cms_photos.get(doctor), d.image),
 			"service_group": (profile and profile.service_group) or max(set(groups), key=groups.count),
 			"slot_minutes": cint(profile and profile.slot_minutes) or cint(d.time_per_appointment) or 30,
 			"visits": sum(per_service.values()),
 			"services": sorted(per_service, key=per_service.get, reverse=True),
 			"sort_order": cint(profile and profile.sort_order),
+			"whatsapp_only": doctor in whatsapp,
+			"whatsapp_number": whatsapp.get(doctor),
 		}
 		for s, n in per_service.items():
 			meta = services_meta[s]
@@ -235,6 +254,33 @@ def _build() -> dict:
 	return {"providers": providers, "services": services, "duplicates": duplicates}
 
 
+def published_doctors() -> set[str]:
+	"""Clinic Doctors shown in the mobile app / online booking: the enabled Website Doctors with
+	"Show on Mobile App" (the same records the website's doctors page is built from)."""
+	if not frappe.db.table_exists("Website Doctor"):
+		return set()
+	return set(frappe.get_all(
+		"Website Doctor", filters={"enabled": 1, "show_on_mobile": 1, "doctor": ("is", "set")}, pluck="doctor"
+	))
+
+
+def _public_photo(*candidates) -> str | None:
+	"""The first photo patients can load: a private file (/private/…) is refused to them, so it is skipped."""
+	return next((url for url in candidates if url and not url.startswith("/private/")), None)
+
+
+def whatsapp_only_doctors() -> dict[str, str]:
+	"""{clinic Doctor: WhatsApp number} for the enabled Website Doctors marked "Booking via WhatsApp only"."""
+	if not frappe.db.table_exists("Website Doctor") or not frappe.db.has_column("Website Doctor", "whatsapp_only"):
+		return {}
+	from clinic_portal import cms
+
+	rows = frappe.get_all(
+		"Website Doctor", filters={"enabled": 1, "whatsapp_only": 1, "doctor": ("is", "set")}, fields=["doctor", "whatsapp_number"]
+	)
+	return {r.doctor: cms.doctor_whatsapp(r.whatsapp_number) for r in rows}
+
+
 def _category_services() -> dict[str, set]:
 	"""{Website Service: {clinic services of its enabled Booking Items}} for enabled categories."""
 	enabled = set(frappe.get_all("Website Service", filters={"enabled": 1}, pluck="name"))
@@ -245,6 +291,13 @@ def _category_services() -> dict[str, set]:
 	):
 		if parent in enabled:
 			out.setdefault(parent, set()).add(service)
+	# A category without Booking Items is booked as the default clinic service (navigator.py).
+	from clinic_portal import navigator
+
+	fallback = navigator.default_service()
+	if fallback:
+		for parent in enabled - set(out):
+			out[parent] = {fallback}
 	return out
 
 

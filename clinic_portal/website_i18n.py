@@ -42,6 +42,7 @@ EN = {
 	"موقعنا على الخرائط": "Find us on the map",
 	"جميع الحقوق محفوظة.": "All rights reserved.",
 	"تواصل عبر واتساب": "Chat on WhatsApp",
+	"لا توجد مواعيد متاحة حالياً — للحجز تواصل عبر واتساب": "No online appointments — please book via WhatsApp",
 	"طب الأسنان والجلدية في شمال الرياض": "Dentistry & Dermatology in North Riyadh",
 	# navigation
 	"من نحن": "About us",
@@ -93,6 +94,8 @@ EN = {
 	"الخدمة": "Service",
 	"من": "of",
 	"الأطباء المختصون": "Specialist doctors",
+	"الخدمات ضمن هذه المجموعة": "Services in this group",
+	"احجز": "Book",
 	"خدمة متاحة للحجز الإلكتروني": "services bookable online",
 	"تشمل": "Includes",
 	"احجز هذه الخدمة": "Book this service",

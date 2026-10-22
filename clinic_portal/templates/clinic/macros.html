@@ -53,7 +53,7 @@
 {% macro doctor_card(d, compact=False) %}
 <article class="doc rv{% if compact %} compact{% endif %}" id="dr-{{ d.slug }}">
   <div class="doc-pic{% if not d.photo %} no-photo{% endif %}">
-    {% if d.photo %}<img src="{{ d.photo }}" alt="{{ t("صورة") }} {{ d.name }}" width="400" height="520" loading="lazy" decoding="async" />
+    {% if d.photo %}<img src="{{ d.photo }}" alt="{{ t("صورة") }} {{ d.name }}" width="400" height="500" loading="lazy" decoding="async" />
     {% else %}<span class="mono-big" aria-hidden="true">{{ d.initial }}</span>{% endif %}
     {% if d.title %}<span class="tg{% if not d.is_consultant %} dr{% endif %}">{{ d.title }}</span>{% endif %}
   </div>
@@ -66,7 +66,12 @@
     <ul class="doc-svcs" aria-label="{{ t("الخدمات") }}">{% for sid in d.service_ids if service_titles[sid] %}<li><a href="{{ lp }}/services#svc-{{ sid }}">{{ service_titles[sid] }}</a></li>{% endfor %}</ul>
     {% endif %}
     {% endif %}
+    {% if d.whatsapp_only %}
+    <p class="doc-wa-note">{{ t("لا توجد مواعيد متاحة حالياً — للحجز تواصل عبر واتساب") }}</p>
+    {% if d.whatsapp_url %}<a class="doc-book doc-wa" href="{{ d.whatsapp_url }}" target="_blank" rel="noopener" aria-label="{{ t("واتساب") }} {{ d.whatsapp_number }}"><svg><use href="#i-wa"/></svg><span class="wa-lbl">{{ t("واتساب") }}:</span><span dir="ltr">{{ d.whatsapp_number }}</span></a>{% endif %}
+    {% else %}
     <a class="doc-book" href="{{ d.booking_url }}">{{ t("احجز مع الطبيب") }}<svg><use href="#i-arrow"/></svg></a>
+    {% endif %}
   </div>
 </article>
 {% endmacro %}
