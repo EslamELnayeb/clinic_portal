@@ -8,8 +8,9 @@ from __future__ import annotations
 import frappe
 from frappe.rate_limiter import rate_limit
 
-from clinic_portal import registration
+from clinic_portal import password_reset, registration
 from clinic_portal.install import PATIENT_ROLE
+from clinic_portal.utils.throttle import throttle
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -52,6 +53,32 @@ def login(id_no: str, mobile: str, password: str | None = None, pin: str | None 
 	# `pin` kept for accounts/clients from the first release (6-digit PIN = their password).
 	registration.login(id_no, mobile, password or pin)
 	return {**session_info(), "csrf_token": _new_csrf()}
+
+
+# Password reset: per-IP limits use utils.throttle, not @rate_limit, because Frappe 13's decorator raises a
+# plain ValidationError that the portal cannot tell apart from a wrong input (throttle raises
+# RateLimitExceededError, shown as "too many attempts").
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def request_password_reset(id_no: str, email: str, lang: str | None = None):
+	"""Forgot password: always the same reply; the email (if any) is sent by a background job."""
+	throttle("pw_reset_ip", frappe.local.request_ip or "-", limit=5, seconds=15 * 60)
+	password_reset.request(id_no, email, lang)
+	return {"ok": True}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def check_reset_token(token: str):
+	throttle("pw_check_ip", frappe.local.request_ip or "-", limit=20, seconds=10 * 60)
+	return {"valid": bool(password_reset.peek(token))}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def reset_password(token: str, new_password: str):
+	"""Sets the new password and signs the account out everywhere; the patient then signs in as usual."""
+	frappe.form_dict.pop("new_password", None)  # keep it out of anything that may be logged
+	throttle("pw_set_ip", frappe.local.request_ip or "-", limit=10, seconds=10 * 60)
+	password_reset.reset(token, new_password)
+	return {"ok": True}
 
 
 def _new_csrf():

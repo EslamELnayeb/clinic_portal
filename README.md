@@ -167,6 +167,25 @@ looks pages up app by app with `frappe` last, so these win.
 - Reception resets a PIN from the desk (User → Set New Password).
 - See [Known issues](#known-issues) for open findings.
 
+**Forgot password** (`clinic_portal/password_reset.py`, pages `ForgotPassword.vue` / `ResetPassword.vue`):
+
+| Step | Endpoint | Result |
+|---|---|---|
+| 1. Request | `POST auth.request_password_reset(id_no, email, lang)` | Always `{ok: true}`. A background job emails a link, but only when the ID belongs to a patient account and the email equals `Customer.email` on file (the typed email is never used as a destination). |
+| 2. Email | — | `<Website URL>/portal/reset-password?token=…`, Arabic + English, valid 30 min, single use |
+| 3. Check link | `POST auth.check_reset_token(token)` | `{valid}` |
+| 4. Reset | `POST auth.reset_password(token, new_password)` | Same password rules as registration; Frappe `update_password` signs the account out on every device; the patient then signs in on `/portal/login` |
+
+- **Token:** only its SHA-256 is stored, in Redis, for 30 minutes. A new request replaces the account's previous
+  link, and the link is deleted atomically when used.
+- **Limits:**
+  - 5 requests per IP per 15 minutes;
+  - 3 emails per ID per hour (extra requests are dropped silently);
+  - 20 link checks and 10 resets per IP per 10 minutes.
+- **No email on file:** the page always tells the patient to contact reception (call / WhatsApp), so nothing
+  reveals whether an account or email exists. Reception sets a new password in the desk (User → Set New
+  Password).
+
 **Employee portal (`/staff`):** drives Frappe's own `LoginManager` step by step and only lets enabled
 **System Users** in. Forced password reset and two-factor are honoured, and the result is the standard Frappe
 session.

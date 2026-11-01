@@ -5,6 +5,9 @@ const routes = [
   { path: '/', name: 'home', component: () => import('@/pages/Dashboard.vue'), meta: { auth: true } },
   { path: '/login', name: 'login', component: () => import('@/pages/Login.vue'), meta: { guest: true, layout: 'auth' } },
   { path: '/register', name: 'register', component: () => import('@/pages/Register.vue'), meta: { guest: true, layout: 'auth' } },
+  { path: '/forgot-password', name: 'forgot-password', component: () => import('@/pages/ForgotPassword.vue'), meta: { guest: true, layout: 'auth' } },
+  // Not `guest`: a link from the email must work even on a device that is still signed in (the reset signs it out).
+  { path: '/reset-password', name: 'reset-password', component: () => import('@/pages/ResetPassword.vue'), meta: { layout: 'auth' } },
   { path: '/book', name: 'book', component: () => import('@/pages/Book.vue'), meta: { auth: 'patient', needsProfile: true } },
   { path: '/appointments', name: 'appointments', component: () => import('@/pages/Appointments.vue'), meta: { auth: 'patient' } },
   { path: '/profile', name: 'profile', component: () => import('@/pages/Profile.vue'), meta: { auth: 'patient' } },

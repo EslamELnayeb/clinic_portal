@@ -19,11 +19,13 @@
           maxlength="14" placeholder="05XXXXXXXX" :error="errors.mobile" @blur="check('mobile')" />
         <UiField v-model="form.password" :label="t('password')" icon="lock" type="password" dir="ltr" autocomplete="current-password"
           :error="errors.password" @blur="check('password')" />
-        <UiButton type="submit" block size="lg" icon="arrow-up-left" class="!mt-6" :loading="busy">{{ busy ? t('signing_in') : t('login') }}</UiButton>
+        <div class="!mt-2 flex justify-end">
+          <RouterLink :to="{ name: 'forgot-password' }" class="inline-flex min-h-[44px] items-center text-sm font-bold text-brand-700 hover:underline focus-visible:underline">{{ t('forgot_password') }}</RouterLink>
+        </div>
+        <UiButton type="submit" block size="lg" icon="arrow-up-left" class="!mt-4" :loading="busy">{{ busy ? t('signing_in') : t('login') }}</UiButton>
       </form>
 
-      <p class="mt-4 text-center text-sm text-muted">{{ t('forgot_password') }}</p>
-      <p class="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium text-muted"><Icon name="shield" :size="14" class="text-emerald-600" />{{ t('secure_note') }}</p>
+      <p class="mt-4 flex items-center justify-center gap-1.5 text-xs font-medium text-muted"><Icon name="shield" :size="14" class="text-emerald-600" />{{ t('secure_note') }}</p>
 
       <div class="mt-6 border-t border-line pt-6 text-center">
         <p class="text-muted">{{ t('no_account') }}</p>
