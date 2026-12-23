@@ -1,5 +1,6 @@
 import frappe
 
+from clinic_portal.analytics import analytics_config
 from clinic_portal.api.auth import session_info
 
 no_cache = 1
@@ -18,6 +19,8 @@ def get_context(context):
 			# No patient names in the HTML shell: it is the one thing a browser might keep.
 			"session": {k: v for k, v in session_info().items() if k != "patients"},
 			"clinic": _clinic_contact(),
+			# GTM / GA4 IDs (frontend/src/analytics.js); None when analytics is off.
+			"analytics": analytics_config(),
 		}
 	)
 	return context

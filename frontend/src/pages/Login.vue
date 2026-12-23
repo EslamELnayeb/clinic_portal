@@ -34,6 +34,7 @@
 </template>
 
 <script setup>
+import { track } from '@/analytics'
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { call } from '@/api'
@@ -72,6 +73,7 @@ async function submit() {
       id_no: normalizeDigits(form.id_no), mobile: normalizeMobile(form.mobile), password: form.password,
     }, { post: true })
     session.signedIn(res)
+    track('login', { method: 'id_pin' })
     router.replace(safeRedirect(route.query.redirect) || homeFor(session))
   } catch (e) {
     formError.value = errorText(e)

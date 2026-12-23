@@ -1,0 +1,12 @@
+{#- Google Consent Mode v2 (default denied) → GA4 (gtag.js) → Google Tag Manager. Settings: Clinic Portal Settings → Analytics.
+    The same order is used by the patient portal (frontend/src/analytics.js). The visitor's choice is in localStorage cp_consent. -#}
+{% if analytics %}
+  <script>
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+  gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500});
+  try{if(localStorage.getItem("cp_consent")==="granted")gtag("consent","update",{ad_storage:"granted",ad_user_data:"granted",ad_personalization:"granted",analytics_storage:"granted"})}catch(e){}
+  {% if analytics.ga4 %}gtag("js",new Date());gtag("config",{{ analytics.ga4|tojson }});{% endif %}
+  </script>
+  {% if analytics.ga4 %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ analytics.ga4|urlencode }}"></script>{% endif %}
+  {% if analytics.gtm %}<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',{{ analytics.gtm|tojson }});</script>{% endif %}
+{% endif %}

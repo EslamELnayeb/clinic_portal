@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  {% include "clinic_portal/templates/clinic/analytics_head.html" %}
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}" />
   {% if noindex %}<meta name="robots" content="noindex, nofollow" /><meta name="referrer" content="same-origin" />{% endif %}
@@ -54,6 +55,7 @@
   {% block head %}{% endblock %}
 </head>
 <body class="pg-{{ active }}">
+  {% if analytics and analytics.gtm %}<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ analytics.gtm|urlencode }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>{% endif %}
   <a class="skip" href="#main">{{ t("تخطَّ إلى المحتوى") }}</a>
   {% include "clinic_portal/templates/clinic/icons.html" %}
   {% from "clinic_portal/templates/clinic/macros.html" import social_icon %}
@@ -169,12 +171,23 @@
       <div class="fbar"><div class="lang-seg" role="group" aria-label="{{ t("اللغة") }}">
           <a href="{{ alt.ar }}" hreflang="ar" lang="ar" data-lang-switch{% if lang == 'ar' %} class="on" aria-current="true"{% endif %}><svg class="flag" aria-hidden="true"><use href="#f-sa"/></svg>العربية</a>
           <a href="{{ alt.en }}" hreflang="en" lang="en" data-lang-switch{% if lang == 'en' %} class="on" aria-current="true"{% endif %}><svg class="flag" aria-hidden="true"><use href="#f-gb"/></svg>English</a>
-        </div><span>© {{ year }} {{ clinic_name }}. {{ t("جميع الحقوق محفوظة.") }}</span><span class="lat">2care.sa</span></div>
+        </div><span>© {{ year }} {{ clinic_name }}. {{ t("جميع الحقوق محفوظة.") }}</span>{% if analytics %}<button type="button" class="cookie-lnk" data-consent-open>{{ t("إعدادات ملفات تعريف الارتباط") }}</button>{% endif %}<span class="lat">2care.sa</span></div>
     </div>
   </footer>
 
   {% if whatsapp and active != 'staff' and not maintenance %}
   <a class="wa" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener" aria-label="{{ t("تواصل عبر واتساب") }}"><svg><use href="#i-wa"/></svg></a>
+  {% endif %}
+
+  {% if analytics %}
+  <div class="consent" id="consent" role="region" aria-label="{{ t("ملفات تعريف الارتباط") }}" hidden>
+    <p>{{ t("نستخدم ملفات تعريف الارتباط لقياس زيارات الموقع وتحسين خدماتنا. لا نشارك بياناتك الطبية أو الشخصية.") }}{% if analytics.privacy_url %} <a href="{{ analytics.privacy_url }}">{{ t("سياسة الخصوصية") }}</a>{% endif %}</p>
+    <div class="consent-btns">
+      <button type="button" class="pbtn solid" data-consent="granted">{{ t("موافق") }}</button>
+      <button type="button" class="pbtn" data-consent="denied">{{ t("رفض") }}</button>
+    </div>
+  </div>
+  <script>/* show the banner before core.js (deferred) runs, so it never flashes late */try{if(!localStorage.getItem("cp_consent"))document.getElementById("consent").hidden=false}catch(e){document.getElementById("consent").hidden=false}</script>
   {% endif %}
 
   {% block data %}{% endblock %}

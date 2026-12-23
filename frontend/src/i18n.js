@@ -6,6 +6,8 @@ const messages = {
     portal: 'بوابة المرضى', language: 'English', back: 'رجوع', next: 'التالي', continue: 'متابعة', close: 'إغلاق',
     retry: 'حاول مرة أخرى', cancel: 'إلغاء', save: 'حفظ', saved: 'تم الحفظ', optional: 'اختياري', loading: 'جارٍ التحميل…',
     call_us: 'اتصل بنا', whatsapp_us: 'راسلنا واتساب', website: 'الموقع الرئيسي',
+    consent_label: 'ملفات تعريف الارتباط', consent_text: 'نستخدم ملفات تعريف الارتباط لقياس زيارات الموقع وتحسين خدماتنا. لا نشارك بياناتك الطبية أو الشخصية.',
+    consent_privacy: 'سياسة الخصوصية', consent_accept: 'موافق', consent_decline: 'رفض',
     nav: { home: 'الرئيسية', book: 'حجز موعد', appointments: 'مواعيدي', profile: 'حسابي', doctor: 'مواعيد اليوم' },
 
     // auth
@@ -126,6 +128,8 @@ const messages = {
     portal: 'Patient Portal', language: 'العربية', back: 'Back', next: 'Next', continue: 'Continue', close: 'Close',
     retry: 'Try again', cancel: 'Cancel', save: 'Save', saved: 'Saved', optional: 'optional', loading: 'Loading…',
     call_us: 'Call us', whatsapp_us: 'WhatsApp us', website: 'Main website',
+    consent_label: 'Cookies', consent_text: 'We use cookies to measure site visits and improve our services. We never share your medical or personal data.',
+    consent_privacy: 'Privacy policy', consent_accept: 'Accept', consent_decline: 'Decline',
     nav: { home: 'Home', book: 'Book', appointments: 'Appointments', profile: 'Account', doctor: "Today's list" },
     welcome_back: 'Welcome back', login_sub: 'Sign in to manage your appointments and medical file',
     login: 'Sign in', logout: 'Sign out', register: 'New patient registration', no_account: "Don't have an account?",

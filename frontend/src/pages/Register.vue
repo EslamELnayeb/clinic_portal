@@ -71,6 +71,7 @@
 </template>
 
 <script setup>
+import { track } from '@/analytics'
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { call } from '@/api'
@@ -175,6 +176,7 @@ async function register() {
     }
     const res = await call('auth.register', payload, { post: true })
     session.signedIn(res)
+    track('sign_up', { method: 'id_pin' })
     // Existing patients review their pre-filled file; new patients with gaps complete it.
     if (status.value === 'existing' || res.missing?.length) return router.replace({ name: 'profile', query: { welcome: 1 } })
     router.replace(safeRedirect(route.query.redirect) || { name: 'home' })

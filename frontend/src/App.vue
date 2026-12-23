@@ -125,6 +125,7 @@
   <Toasts />
   <InstallBanner v-if="layout" :with-tab-bar="layout === 'app'" />
   <InstallSheet />
+  <ConsentBanner />
 </template>
 
 <script setup>
@@ -139,6 +140,7 @@ import Toasts from '@/components/Toasts.vue'
 import InstallBanner from '@/components/InstallBanner.vue'
 import InstallButton from '@/components/InstallButton.vue'
 import InstallSheet from '@/components/InstallSheet.vue'
+import ConsentBanner from '@/components/ConsentBanner.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { usePwa } from '@/composables/usePwa'
 

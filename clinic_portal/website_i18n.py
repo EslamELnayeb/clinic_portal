@@ -44,6 +44,13 @@ EN = {
 	"تواصل عبر واتساب": "Chat on WhatsApp",
 	"لا توجد مواعيد متاحة حالياً — للحجز تواصل عبر واتساب": "No online appointments — please book via WhatsApp",
 	"طب الأسنان والجلدية في شمال الرياض": "Dentistry & Dermatology in North Riyadh",
+	# cookie consent banner (analytics_head.html / base.html)
+	"ملفات تعريف الارتباط": "Cookies",
+	"نستخدم ملفات تعريف الارتباط لقياس زيارات الموقع وتحسين خدماتنا. لا نشارك بياناتك الطبية أو الشخصية.": "We use cookies to measure site visits and improve our services. We never share your medical or personal data.",
+	"سياسة الخصوصية": "Privacy policy",
+	"موافق": "Accept",
+	"رفض": "Decline",
+	"إعدادات ملفات تعريف الارتباط": "Cookie settings",
 	# navigation
 	"من نحن": "About us",
 	"الخدمات": "Services",

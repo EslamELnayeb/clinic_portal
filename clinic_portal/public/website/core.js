@@ -23,6 +23,47 @@
   });
 
   // ---------------------------------------------------------------------------
+  // Analytics (GA4 + GTM, loaded by analytics_head.html only when enabled in Clinic Portal Settings).
+  // Cookie banner: the choice is kept in localStorage cp_consent (shared with the patient portal) and
+  // passed to Google Consent Mode. cpTrack() sends generic events only: never names, IDs, phones,
+  // services or doctors.
+  // ---------------------------------------------------------------------------
+  var CONSENT_KEYS = ["ad_storage", "ad_user_data", "ad_personalization", "analytics_storage"];
+  window.cpTrack = function (event, params) {
+    if (typeof window.gtag !== "function") return; // analytics off
+    var p = { language: EN ? "en" : "ar", page_type: (document.body.className.match(/\bpg-([\w-]+)/) || [])[1] || "" };
+    for (var k in params || {}) p[k] = params[k];
+    window.gtag("event", event, p); // GA4
+    var dl = { event: event }; for (var k2 in p) dl[k2] = p[k2];
+    window.dataLayer.push(dl); // GTM custom-event triggers (e.g. Google Ads conversions)
+  };
+  var consent = $("consent");
+  if (consent && typeof window.gtag === "function") {
+    var setConsent = function (value) {
+      try { localStorage.setItem("cp_consent", value); } catch (e) { /* private mode: asked again next visit */ }
+      var c = {}; CONSENT_KEYS.forEach(function (k) { c[k] = value; });
+      window.gtag("consent", "update", c);
+      consent.hidden = true;
+    };
+    consent.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-consent]");
+      if (b) setConsent(b.getAttribute("data-consent"));
+    });
+    document.querySelectorAll("[data-consent-open]").forEach(function (b) {
+      b.addEventListener("click", function () { consent.hidden = false; var f = consent.querySelector("button"); if (f) f.focus(); });
+    });
+  }
+  // Contact and "book online" clicks (links open apps / the portal, so the event is sent on click).
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    var channel = /^tel:/.test(href) ? "phone" : /^mailto:/.test(href) ? "email" : /^https:\/\/wa\.me\//.test(href) ? "whatsapp" : "";
+    if (channel) window.cpTrack("contact_click", { channel: channel });
+    else if (/^\/portal(\/|$)/.test(href)) window.cpTrack("cta_click", { target: "portal" });
+  }, true);
+
+  // ---------------------------------------------------------------------------
   // Navigation feedback: a click on a site link shows progress at once and marks the tab, and repeat
   // clicks on the same link are ignored (a second click would restart the request and feel "stuck").
   // ---------------------------------------------------------------------------

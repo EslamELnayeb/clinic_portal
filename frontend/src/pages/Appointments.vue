@@ -62,6 +62,7 @@
 </template>
 
 <script setup>
+import { track } from '@/analytics'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { call } from '@/api'
@@ -106,6 +107,7 @@ async function cancel() {
   cancelling.value = true
   try {
     await call('patient.cancel', { appointment: toCancel.value.name }, { post: true })
+    track('cancel_appointment')
     toast.success(t('cancel_done'))
     toCancel.value = null
     await load()

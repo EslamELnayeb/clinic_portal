@@ -14,6 +14,7 @@ from markupsafe import Markup, escape
 
 import clinic_portal
 from clinic_portal import cms
+from clinic_portal.analytics import analytics_config
 from clinic_portal.website_i18n import alternate_path, localized_path, request_lang, translator
 
 WEB_DIR = ("clinic_portal", "public", "website")
@@ -145,6 +146,8 @@ def build_context(context, active: str, *, title: str | None = None, description
 	context.book_external = context.book_href.startswith("https://")
 	context.bl = lambda label: contact_label or t(label)
 	context.book_short = contact_short or ("Book" if lang == "en" else "احجز")
+	# GTM / GA4 + cookie banner (templates/clinic/analytics_head.html). Never on the employee portal.
+	context.analytics = None if active == "staff" else analytics_config()
 
 	context.pages = data["pages"]  # links to a hidden page are not rendered
 	context.visible = data["visible"]

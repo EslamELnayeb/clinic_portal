@@ -238,6 +238,7 @@
 </template>
 
 <script setup>
+import { track } from '@/analytics'
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { call, getBoot } from '@/api'
@@ -546,6 +547,8 @@ async function submit() {
         ...itemParams(), channel: booking.channel, booking_reason: booking.reason || undefined,
       }, { post: true })
     }
+    // Generic only: no service, doctor, date or appointment ID goes to analytics.
+    track(booking.reschedule ? 'reschedule_appointment' : 'book_appointment', booking.reschedule ? {} : { channel: booking.channel || '' })
     const pName = providerName(booking.provider)
     done.value = {
       name: res.name, date: booking.date, time: booking.time, providerName: pName, serviceLabel: booking.service.label,

@@ -31,6 +31,12 @@
   "not_offered_text_en",
   "duplicates_section",
   "duplicate_services",
+  "analytics_section",
+  "enable_analytics",
+  "gtm_container_id",
+  "ga4_measurement_id",
+  "analytics_col",
+  "privacy_policy_url",
   "website_section",
   "clinic_name_ar",
   "clinic_name_en",
@@ -207,6 +213,44 @@
    "options": "Portal Service Duplicate"
   },
   {
+   "fieldname": "analytics_section",
+   "fieldtype": "Section Break",
+   "label": "Analytics (Google)",
+   "collapsible": 1,
+   "description": "Google Tag Manager and Google Analytics 4 on the public website and the patient portal. Tags load only after a visitor accepts the cookie banner (Consent Mode v2). Never add the GA4 ID as a tag inside GTM as well, or page views are counted twice."
+  },
+  {
+   "fieldname": "enable_analytics",
+   "fieldtype": "Check",
+   "label": "Enable Analytics",
+   "default": "0"
+  },
+  {
+   "fieldname": "gtm_container_id",
+   "fieldtype": "Data",
+   "label": "GTM Container ID",
+   "description": "e.g. GTM-XXXXXXX",
+   "depends_on": "enable_analytics"
+  },
+  {
+   "fieldname": "ga4_measurement_id",
+   "fieldtype": "Data",
+   "label": "GA4 Measurement ID",
+   "description": "e.g. G-XXXXXXXXXX",
+   "depends_on": "enable_analytics"
+  },
+  {
+   "fieldname": "analytics_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "privacy_policy_url",
+   "fieldtype": "Data",
+   "label": "Privacy Policy URL",
+   "description": "Linked from the cookie banner. Leave empty to hide the link.",
+   "depends_on": "enable_analytics"
+  },
+  {
    "fieldname": "website_section",
    "fieldtype": "Section Break",
    "label": "Website (moved)",
@@ -297,7 +341,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-13 12:00:00.000000",
+ "modified": "2026-12-23 15:04:47.774563",
  "modified_by": "Administrator",
  "module": "Clinic Portal",
  "name": "Clinic Portal Settings",

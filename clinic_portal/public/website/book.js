@@ -110,6 +110,8 @@
       var doctor = new URL(DOCTORS[docSel.value], location.origin).searchParams.get("doctor");
       if (doctor) url.searchParams.set("doctor", doctor);
     }
+    // Generic only: the chosen service / doctor are never sent to analytics.
+    if (window.cpTrack) window.cpTrack("begin_booking", { form: "quick_book" });
     goBtn.setAttribute("aria-busy", "true");
     goBtn.querySelector(".qb-lbl").textContent = L.opening;
     location.href = url.pathname + url.search;
